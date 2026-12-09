@@ -1,1 +1,1042 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="WSG — private messaging for your circle.">
+  <title>WSG</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg: #080d18;
+      --panel: #101827;
+      --panel2: #172338;
+      --blue: #3985ff;
+      --blue2: #2167dc;
+      --text: #f4f7ff;
+      --muted: #8d9ab0;
+      --border: rgba(255,255,255,.08);
+      --danger: #ff5267;
+      --success: #39d99a;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: Inter, Arial, sans-serif; }
+    body { min-height: 100vh; overflow-x: hidden; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .hidden { display: none !important; }
+
+    .screen { min-height: 100vh; }
+    .auth-screen { display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 0%, #14294b 0%, #080d18 55%); }
+    .auth-card { width: 100%; max-width: 420px; padding: 34px; border: 1px solid var(--border); border-radius: 26px; background: rgba(16,24,39,.94); box-shadow: 0 25px 90px #0008; }
+    .logo { font-size: 38px; font-weight: 900; letter-spacing: 5px; text-align: center; color: white; }
+    .logo span { color: var(--blue); }
+    .tagline { text-align: center; color: var(--muted); margin: 8px 0 28px; font-size: 13px; }
+    .field { margin: 15px 0; }
+    .field label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .field input, .field textarea, .search-input { width: 100%; background: #0b1321; border: 1px solid var(--border); border-radius: 12px; padding: 14px; color: white; outline: none; }
+    .field input:focus, .search-input:focus { border-color: var(--blue); }
+    .primary-btn { width: 100%; border: 0; padding: 14px; border-radius: 12px; background: var(--blue); color: white; font-weight: 750; margin-top: 12px; }
+    .primary-btn:hover { background: var(--blue2); }
+    .secondary-btn { border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px; color: white; background: var(--panel2); }
+    .auth-switch { text-align: center; color: var(--muted); font-size: 13px; margin-top: 20px; }
+    .auth-switch button { background: none; border: 0; color: #70aaff; font-weight: 700; }
+    .notice { padding: 11px 13px; border-radius: 10px; background: #182942; color: #b9d4ff; font-size: 12px; line-height: 1.5; margin-top: 14px; }
+    .error { color: #ff8290; font-size: 13px; margin-top: 12px; }
+    .success { color: var(--success); font-size: 13px; margin-top: 12px; }
+
+    #app { min-height: 100vh; display: flex; }
+    .sidebar { width: 250px; min-height: 100vh; background: #0b1321; border-right: 1px solid var(--border); padding: 25px 16px; display: flex; flex-direction: column; }
+    .sidebar .logo { text-align: left; font-size: 27px; padding: 0 12px 30px; }
+    .nav-btn { width: 100%; display: flex; gap: 14px; align-items: center; padding: 14px; border: 0; border-radius: 12px; color: var(--muted); background: transparent; text-align: left; margin: 3px 0; }
+    .nav-btn i { width: 20px; text-align: center; }
+    .nav-btn.active, .nav-btn:hover { background: #172945; color: white; }
+    .sidebar-bottom { margin-top: auto; }
+    .profile-mini { display: flex; align-items: center; gap: 11px; padding: 13px 9px; border-top: 1px solid var(--border); margin-top: 18px; }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #254d87; color: white; font-size: 17px; flex-shrink: 0; }
+    .avatar.small { width: 34px; height: 34px; font-size: 13px; }
+    .avatar.large { width: 82px; height: 82px; font-size: 30px; }
+    .profile-mini strong { display: block; font-size: 13px; }
+    .profile-mini small { color: var(--muted); font-size: 11px; }
+
+    .main { flex: 1; min-width: 0; padding: 30px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 26px; }
+    .page-title { font-size: 25px; font-weight: 800; margin: 0; }
+    .page-subtitle { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .content-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+    .section-title { font-size: 15px; font-weight: 750; margin: 0 0 16px; }
+    .muted { color: var(--muted); }
+    .empty-state { padding: 55px 15px; text-align: center; color: var(--muted); }
+    .empty-state i { font-size: 30px; color: #5478ad; margin-bottom: 15px; }
+    .empty-state strong { display: block; color: white; margin-bottom: 7px; }
+
+    .chat-layout { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 18px; height: calc(100vh - 125px); min-height: 480px; }
+    .chat-list-panel, .conversation-panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+    .panel-heading { padding: 19px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .panel-heading h2 { font-size: 17px; margin: 0; }
+    .icon-btn { width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 11px; color: white; background: var(--panel2); }
+    .chat-list { overflow-y: auto; }
+    .chat-item { display: flex; align-items: center; gap: 12px; padding: 15px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .chat-item:hover, .chat-item.selected { background: #172945; }
+    .chat-item strong { font-size: 13px; display: block; }
+    .chat-item small { color: var(--muted); font-size: 11px; display: block; margin-top: 5px; }
+    .conversation-head { padding: 15px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+    .conversation-head strong { font-size: 14px; }
+    .conversation-head small { display: block; color: var(--muted); margin-top: 4px; }
+    .messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .message { max-width: 75%; padding: 11px 14px; border-radius: 15px; background: #1a2940; align-self: flex-start; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+    .message.mine { background: #2468ce; align-self: flex-end; }
+    .message time { display: block; font-size: 9px; opacity: .65; margin-top: 5px; }
+    .message-compose { display: flex; gap: 9px; padding: 14px; border-top: 1px solid var(--border); }
+    .message-compose input { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 12px; background: #0b1321; color: white; padding: 13px; }
+    .send-btn { border: 0; width: 48px; border-radius: 12px; background: var(--blue); color: white; }
+
+    .mobile-nav { display: none; }
+    .mobile-back { display: none; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    @media (max-width: 800px) {
+      #app { display: block; padding-bottom: 72px; }
+      .sidebar { display: none; }
+      .main { padding: 20px 14px; }
+      .topbar { margin-bottom: 18px; }
+      .page-title { font-size: 22px; }
+      .mobile-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-around; background: #0b1321f5; border-top: 1px solid var(--border); padding: 9px 4px calc(9px + env(safe-area-inset-bottom)); }
+      .mobile-nav button { border: 0; background: none; color: var(--muted); font-size: 10px; display: grid; gap: 5px; justify-items: center; }
+      .mobile-nav button i { font-size: 18px; }
+      .mobile-nav button.active { color: #76aaff; }
+      .chat-layout { display: block; height: calc(100dvh - 145px); min-height: 400px; }
+      .chat-list-panel, .conversation-panel { height: 100%; }
+      .conversation-panel.mobile-hidden { display: none; }
+      .chat-list-panel.mobile-hidden { display: none; }
+      .mobile-back { display: inline-grid; place-items: center; }
+      .content-card { padding: 17px; }
+    }
+  </style>
+</head>
+
+<body>
+  <section id="authScreen" class="screen auth-screen">
+    <div class="auth-card">
+      <div class="logo">ws<span>g</span></div>
+      <div class="tagline">Your circle. Your space.</div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">EMAIL</label>
+          <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="loginPassword">PASSWORD</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password" required minlength="6">
+        </div>
+        <button class="primary-btn" type="submit">Log in</button>
+      </form>
+
+      <form id="signupForm" class="hidden">
+        <div class="field">
+          <label for="signupName">DISPLAY NAME</label>
+          <input id="signupName" maxlength="30" placeholder="Your name" required>
+        </div>
+        <div class="field">
+          <label for="signupUsername">USERNAME</label>
+          <input id="signupUsername" maxlength="20" placeholder="yourusername" pattern="[A-Za-z0-9_]+" required>
+        </div>
+        <div class="field">
+          <label for="signupEmail">EMAIL</label>
+          <input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="signupPassword">PASSWORD</label>
+          <input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required>
+        </div>
+        <button class="primary-btn" type="submit">Create account</button>
+      </form>
+
+      <div id="authMessage" role="status" aria-live="polite"></div>
+      <div class="auth-switch">
+        <span id="switchText">New to WSG?</span>
+        <button id="switchAuth" type="button">Create an account</button>
+      </div>
+      <div class="notice">WSG is a private space for people you choose to connect with. Only share content with people you trust.</div>
+    </div>
+  </section>
+
+  <div id="app" class="hidden">
+    <aside class="sidebar">
+      <div class="logo">ws<span>g</span></div>
+      <button class="nav-btn active" data-page="camera"><i class="fa-solid fa-camera"></i> Camera</button>
+      <button class="nav-btn" data-page="chats"><i class="fa-solid fa-message"></i> Chats</button>
+      <button class="nav-btn" data-page="stories"><i class="fa-solid fa-circle-play"></i> Stories</button>
+      <button class="nav-btn" data-page="map"><i class="fa-solid fa-map-location-dot"></i> Map</button>
+      <button class="nav-btn" data-page="profile"><i class="fa-solid fa-user"></i> Profile</button>
+      <div class="sidebar-bottom">
+        <button class="nav-btn" data-page="settings"><i class="fa-solid fa-gear"></i> Settings</button>
+        <div class="profile-mini">
+          <div class="avatar" id="sideAvatar"><i class="fa-solid fa-user"></i></div>
+          <div><strong id="sideName">Your profile</strong><small id="sideUsername">@username</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="page-camera" class="page active">
+        <div class="topbar">
+          <div><h1 class="page-title">Camera</h1><div class="page-subtitle">Capture a moment to share with your circle</div></div>
+          <button class="secondary-btn" id="openGallery"><i class="fa-regular fa-images"></i> Gallery</button>
+        </div>
+        <div class="content-card">
+          <div id="cameraPreview" style="background:#050a12;border-radius:16px;min-height:360px;display:grid;place-items:center;overflow:hidden;position:relative">
+            <video id="cameraVideo" autoplay playsinline muted style="width:100%;max-height:60vh;object-fit:cover"></video>
+            <div id="cameraPlaceholder" class="empty-state"><i class="fa-solid fa-camera"></i><strong>Your camera is ready</strong><span>Allow camera access to take a photo</span></div>
+          </div>
+          <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:18px">
+            <button class="secondary-btn" id="startCamera"><i class="fa-solid fa-video"></i> Start camera</button>
+            <button class="primary-btn" id="takePhoto" style="width:auto;margin:0"><i class="fa-solid fa-circle"></i> Take photo</button>
+            <button class="secondary-btn" id="switchCamera"><i class="fa-solid fa-rotate"></i> Flip camera</button>
+          </div>
+          <div id="cameraMessage" class="muted" style="font-size:12px;text-align:center;margin-top:12px">Camera access is optional. You can use WSG without it.</div>
+        </div>
+      </section>
+
+      <section id="page-chats" class="page">
+        <div class="topbar">
+          <div><h1 class="page-title">Chats</h1><div class="page-subtitle">Messages with your friends</div></div>
+          <button class="primary-btn" id="addFriendButton" style="width:auto;margin:0"><i class="fa-solid fa-user-plus"></i> Add friend</button>
+        </div>
+        <div class="chat-layout">
+          <div class="chat-list-panel" id="chatListPanel">
+            <div class="panel-heading"><h2>Your chats</h2><button class="icon-btn" id="newGroupButton" title="New group"><i class="fa-solid fa-users"></i></button></div>
+            <div style="padding:12px"><input class="search-input" id="chatSearch" placeholder="Search chats..."></div>
+            <div class="chat-list" id="chatList"><div class="empty-state"><strong>No chats yet</strong>Add a friend to start a conversation.</div></div>
+          </div>
+          <div class="conversation-panel" id="conversationPanel">
+            <div class="empty-state"><i class="fa-regular fa-comments"></i><strong>Choose a conversation</strong>Your messages will appear here.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-stories" class="page">
+        <div class="topbar"><div><h1 class="page-title">Stories</h1><div class="page-subtitle">Moments shared by your circle</div></div></div>
+        <div class="content-card">
+          <h2 class="section-title">Friends' stories</h2>
+          <div id="friendsStories" class="empty-state"><i class="fa-regular fa-circle-play"></i><strong>No stories yet</strong>When your friends share stories, they'll appear here.</div>
+        </div>
+      </section>
+
+      <section id="page-map" class="page">
+        <div class="topbar"><div><h1 class="page-title">Map</h1><div class="page-subtitle">Share a one-time location pin only when you choose</div></div></div>
+        <div class="content-card">
+          <div class="empty-state"><i class="fa-solid fa-map-location-dot"></i><strong>Location sharing is optional</strong>WSG uses one-time pins that expire after 30 minutes. It does not continuously track you.</div>
+          <button class="primary-btn" id="shareLocation" style="max-width:260px;display:block;margin:0 auto">Share a one-time pin</button>
+          <div id="mapMessage" class="muted" style="text-align:center;font-size:12px;margin-top:12px"></div>
+        </div>
+      </section>
+
+      <section id="page-profile" class="page">
+        <div class="topbar"><div><h1 class="page-title">Profile</h1><div class="page-subtitle">Your WSG identity</div></div></div>
+        <div class="content-card">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:22px">
+            <div class="avatar large" id="profileAvatar"><i class="fa-solid fa-user"></i></div>
+            <div><h2 id="profileName" style="margin:0 0 5px">Your name</h2><div class="muted" id="profileUsername">@username</div></div>
+          </div>
+          <div class="field"><label>DISPLAY NAME</label><input id="editDisplayName" maxlength="30"></div>
+          <div class="field"><label>USERNAME</label><input id="editUsername" maxlength="20" disabled></div>
+          <button class="primary-btn" id="saveProfile" style="max-width:220px">Save profile</button>
+          <div id="profileMessage"></div>
+        </div>
+      </section>
+
+      <section id="page-settings" class="page">
+        <div class="topbar"><div><h1 class="page-title">Settings</h1><div class="page-subtitle">Manage your WSG account</div></div></div>
+        <div class="content-card">
+          <h2 class="section-title">Privacy</h2>
+          <p class="muted" style="font-size:13px">Only accept friend requests from people you know. You can sign out whenever you like.</p>
+          <button class="secondary-btn" id="signOutButton"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="mobile-nav">
+      <button class="active" data-page="camera"><i class="fa-solid fa-camera"></i>Camera</button>
+      <button data-page="chats"><i class="fa-solid fa-message"></i>Chats</button>
+      <button data-page="stories"><i class="fa-solid fa-circle-play"></i>Stories</button>
+      <button data-page="map"><i class="fa-solid fa-map-location-dot"></i>Map</button>
+      <button data-page="profile"><i class="fa-solid fa-user"></i>Profile</button>
+    </nav>
+  </div>
+</body>
+</html>
+
+<!-- WSG APPLICATION LOGIC -->
+<script>
+(() => {
+  "use strict";
+
+  const config = window.WSG_CONFIG || {};
+  const hasConfig =
+    config.SUPABASE_URL &&
+    config.SUPABASE_PUBLISHABLE_KEY &&
+    !config.SUPABASE_URL.includes("YOUR-PROJECT") &&
+    !config.SUPABASE_PUBLISHABLE_KEY.includes("YOUR_");
+
+  const supabaseClient = hasConfig && window.supabase
+    ? window.supabase.createClient(
+        config.SUPABASE_URL,
+        config.SUPABASE_PUBLISHABLE_KEY
+      )
+    : null;
+
+  const $ = (id) => document.getElementById(id);
+
+  let currentUser = null;
+  let currentProfile = null;
+  let activeConversation = null;
+  let realtimeChannel = null;
+  let cameraStream = null;
+  let cameraFacing = "user";
+  let friends = [];
+  let conversations = [];
+
+  function message(element, text, type = "error") {
+    if (!element) return;
+    element.className = type;
+    element.textContent = text;
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function initials(name) {
+    return String(name || "?").trim().slice(0, 1).toUpperCase();
+  }
+
+  function showAuth() {
+    $("authScreen").classList.remove("hidden");
+    $("app").classList.add("hidden");
+  }
+
+  function showApp() {
+    $("authScreen").classList.add("hidden");
+    $("app").classList.remove("hidden");
+  }
+
+  function switchAuthMode(signup) {
+    $("loginForm").classList.toggle("hidden", signup);
+    $("signupForm").classList.toggle("hidden", !signup);
+    $("switchText").textContent = signup ? "Already have an account?" : "New to WSG?";
+    $("switchAuth").textContent = signup ? "Log in" : "Create an account";
+    message($("authMessage"), "");
+  }
+
+  $("switchAuth").addEventListener("click", () => {
+    switchAuthMode($("signupForm").classList.contains("hidden"));
+  });
+
+  $("loginForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!supabaseClient) {
+      message($("authMessage"), "Connect your Supabase project in config.js before logging in.");
+      return;
+    }
+
+    const email = $("loginEmail").value.trim();
+    const password = $("loginPassword").value;
+
+    const button = $("loginForm").querySelector("button");
+    button.disabled = true;
+    button.textContent = "Logging in...";
+
+    const { error } = await supabaseClient.auth
+      .signInWithPassword({ email, password });
+
+    button.disabled = false;
+    button.textContent = "Log in";
+
+    if (error) {
+      message($("authMessage"), error.message);
+      return;
+    }
+
+    await loadSession();
+  });
+
+  $("signupForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!supabaseClient) {
+      message($("authMessage"), "Connect Supabase in config.js first.");
+      return;
+    }
+
+    const displayName = $("signupName").value.trim();
+    const username = $("signupUsername").value.trim().toLowerCase();
+    const email = $("signupEmail").value.trim();
+    const password = $("signupPassword").value;
+
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+      message($("authMessage"), "Username must be 3–20 characters using letters, numbers or underscores.");
+      return;
+    }
+
+    const button = $("signupForm").querySelector("button");
+    button.disabled = true;
+    button.textContent = "Creating account...";
+
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          display_name: displayName,
+          username
+        }
+      }
+    });
+
+    button.disabled = false;
+    button.textContent = "Create account";
+
+    if (error) {
+      message($("authMessage"), error.message);
+      return;
+    }
+
+    if (data.session) {
+      await loadSession();
+    } else {
+      message($("authMessage"), "Account created. Check your email to confirm your account, then log in.", "success");
+    }
+  });
+
+  async function loadSession() {
+    if (!supabaseClient) return;
+
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+      showAuth();
+      return;
+    }
+
+    currentUser = data.session.user;
+    await loadProfile();
+    showApp();
+    updateProfileDisplay();
+    await loadFriends();
+    await loadConversations();
+  }
+
+  async function loadProfile() {
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("*")
+      .eq("id", currentUser.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Profile error:", error);
+      return;
+    }
+
+    currentProfile = data;
+  }
+
+  function updateProfileDisplay() {
+    if (!currentProfile) return;
+
+    const name = currentProfile.display_name || "WSG User";
+    const username = currentProfile.username || "user";
+
+    $("sideName").textContent = name;
+    $("sideUsername").textContent = "@" + username;
+    $("profileName").textContent = name;
+    $("profileUsername").textContent = "@" + username;
+    $("editDisplayName").value = name;
+    $("editUsername").value = username;
+    $("sideAvatar").textContent = initials(name);
+    $("profileAvatar").textContent = initials(name);
+  }
+
+  async function loadFriends() {
+    if (!currentUser) return;
+
+    const { data, error } = await supabaseClient
+      .from("friendships")
+      .select("requester_id, addressee_id, status")
+      .eq("status", "accepted")
+      .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
+
+    if (error) {
+      console.error("Friends error:", error);
+      return;
+    }
+
+    const ids = (data || []).map(row =>
+      row.requester_id === currentUser.id
+        ? row.addressee_id
+        : row.requester_id
+    );
+
+    if (!ids.length) {
+      friends = [];
+      return;
+    }
+
+    const { data: profiles, error: profileError } = await supabaseClient
+      .from("profiles")
+      .select("id, username, display_name")
+      .in("id", ids);
+
+    if (profileError) {
+      console.error(profileError);
+      return;
+    }
+
+    friends = profiles || [];
+  }
+
+  async function loadConversations() {
+    if (!currentUser) return;
+
+    const { data: memberships, error } = await supabaseClient
+      .from("conversation_members")
+      .select("conversation_id")
+      .eq("user_id", currentUser.id);
+
+    if (error) {
+      console.error("Conversation error:", error);
+      return;
+    }
+
+    const ids = (memberships || []).map(row => row.conversation_id);
+
+    if (!ids.length) {
+      conversations = [];
+      renderChatList();
+      return;
+    }
+
+    const { data, error: conversationError } = await supabaseClient
+      .from("conversations")
+      .select("id, name, is_group, created_at")
+      .in("id", ids)
+      .order("created_at", { ascending: false });
+
+    if (conversationError) {
+      console.error(conversationError);
+      return;
+    }
+
+    conversations = data || [];
+    renderChatList();
+  }
+
+  function renderChatList() {
+    const list = $("chatList");
+
+    if (!conversations.length) {
+      list.innerHTML = '<div class="empty-state"><strong>No chats yet</strong>Add a friend to start a conversation.</div>';
+      return;
+    }
+
+    list.innerHTML = conversations.map(chat => `
+      <div class="chat-item ${activeConversation === chat.id ? "selected" : ""}"
+           data-chat-id="${escapeHTML(chat.id)}">
+        <div class="avatar">${chat.is_group ? '<i class="fa-solid fa-users"></i>' : '<i class="fa-solid fa-user"></i>'}</div>
+        <div>
+          <strong>${escapeHTML(chat.name || (chat.is_group ? "Group chat" : "Conversation"))}</strong>
+          <small>${chat.is_group ? "Group conversation" : "Private conversation"}</small>
+        </div>
+      </div>
+    `).join("");
+
+    list.querySelectorAll("[data-chat-id]").forEach(item => {
+      item.addEventListener("click", () => openConversation(item.dataset.chatId));
+    });
+  }
+
+  async function openConversation(id) {
+    activeConversation = id;
+    const chat = conversations.find(item => item.id === id);
+    renderChatList();
+
+    $("conversationPanel").innerHTML = `
+      <div class="conversation-head">
+        <button class="icon-btn mobile-back" id="backToChats"><i class="fa-solid fa-arrow-left"></i></button>
+        <div class="avatar"><i class="fa-solid fa-user-group"></i></div>
+        <div><strong>${escapeHTML(chat?.name || "Conversation")}</strong><small>WSG chat</small></div>
+      </div>
+      <div class="messages" id="messageList">
+        <div class="empty-state">Loading messages...</div>
+      </div>
+      <form class="message-compose" id="messageForm">
+        <input id="messageInput" maxlength="2000" placeholder="Send a message..." autocomplete="off" required>
+        <button class="send-btn" type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+      </form>
+    `;
+
+    $("chatListPanel").classList.add("mobile-hidden");
+    $("conversationPanel").classList.remove("mobile-hidden");
+
+    $("backToChats").addEventListener("click", () => {
+      $("chatListPanel").classList.remove("mobile-hidden");
+      $("conversationPanel").classList.add("mobile-hidden");
+    });
+
+    await loadMessages(id);
+
+    $("messageForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      await sendMessage(id);
+    });
+
+    if (realtimeChannel) {
+      await supabaseClient.removeChannel(realtimeChannel);
+    }
+
+    realtimeChannel = supabaseClient
+      .channel("wsg-messages-" + id)
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "messages",
+        filter: "conversation_id=eq." + id
+      }, payload => {
+        addMessageToScreen(payload.new);
+      })
+      .subscribe();
+  }
+
+  async function loadMessages(id) {
+    const { data, error } = await supabaseClient
+      .from("messages")
+      .select("*")
+      .eq("conversation_id", id)
+      .order("created_at", { ascending: true })
+      .limit(100);
+
+    const list = $("messageList");
+    if (!list) return;
+
+    if (error) {
+      list.textContent = "Could not load messages: " + error.message;
+      return;
+    }
+
+    list.innerHTML = "";
+    (data || []).forEach(addMessageToScreen);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function addMessageToScreen(row) {
+    const list = $("messageList");
+    if (!list || document.querySelector(`[data-message-id="${CSS.escape(row.id)}"]`)) return;
+
+    const bubble = document.createElement("div");
+    bubble.className = "message" + (row.sender_id === currentUser.id ? " mine" : "");
+    bubble.dataset.messageId = row.id;
+
+    const content = document.createElement("span");
+    content.textContent = row.content || "";
+
+    const time = document.createElement("time");
+    time.textContent = new Date(row.created_at).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+
+    bubble.append(content, time);
+    list.appendChild(bubble);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  async function sendMessage(id) {
+    const input = $("messageInput");
+    const content = input.value.trim();
+    if (!content) return;
+
+    input.disabled = true;
+
+    const { error } = await supabaseClient
+      .from("messages")
+      .insert({
+        conversation_id: id,
+        sender_id: currentUser.id,
+        content
+      });
+
+    input.disabled = false;
+
+    if (error) {
+      alert("Message could not be sent: " + error.message);
+      return;
+    }
+
+    input.value = "";
+  }
+
+  $("chatSearch").addEventListener("input", event => {
+    const query = event.target.value.toLowerCase();
+    document.querySelectorAll(".chat-item").forEach(item => {
+      item.style.display = item.textContent.toLowerCase().includes(query) ? "" : "none";
+    });
+  });
+  // Share app state with the other WSG code sections
+  Object.defineProperties(window, {
+    currentUser: { get: () => currentUser, set: value => currentUser = value },
+    currentProfile: { get: () => currentProfile, set: value => currentProfile = value },
+    activeConversation: { get: () => activeConversation, set: value => activeConversation = value },
+    realtimeChannel: { get: () => realtimeChannel, set: value => realtimeChannel = value },
+    cameraStream: { get: () => cameraStream, set: value => cameraStream = value },
+    cameraFacing: { get: () => cameraFacing, set: value => cameraFacing = value },
+    friends: { get: () => friends, set: value => friends = value },
+    conversations: { get: () => conversations, set: value => conversations = value },
+    supabaseClient: { get: () => supabaseClient }
+  });
+
+  Object.assign(window, {
+    message,
+    escapeHTML,
+    initials,
+    showAuth,
+    showApp,
+    updateProfileDisplay,
+    loadFriends,
+    loadConversations,
+    openConversation
+  });
+
+</script>
+
+<!-- WSG PART 3: APP FEATURES -->
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+
+  // PAGE NAVIGATION
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.addEventListener("click", () => {
+      const page = button.dataset.page;
+
+      document.querySelectorAll(".app-page").forEach(section => {
+        section.classList.add("hidden");
+      });
+
+      const target = $("page-" + page);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll("[data-page]").forEach(item => {
+        item.classList.toggle("active", item.dataset.page === page);
+      });
+
+      if (page === "camera") stopCamera();
+    });
+  });
+
+  // ADD FRIENDS BY USERNAME
+  $("addFriendButton")?.addEventListener("click", async () => {
+    if (!currentUser || !supabaseClient) return;
+
+    const username = prompt("Enter your friend's WSG username:")
+      ?.trim()
+      .toLowerCase();
+
+    if (!username) return;
+
+    if (username === currentProfile?.username) {
+      alert("You cannot add yourself.");
+      return;
+    }
+
+    const { data: person, error: lookupError } = await supabaseClient
+      .from("profiles")
+      .select("id, username, display_name")
+      .eq("username", username)
+      .maybeSingle();
+
+    if (lookupError || !person) {
+      alert("We couldn't find that username.");
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("friendships")
+      .insert({
+        requester_id: currentUser.id,
+        addressee_id: person.id,
+        status: "pending"
+      });
+
+    if (error) {
+      alert(error.code === "23505"
+        ? "A friend request already exists."
+        : "Could not send request: " + error.message);
+      return;
+    }
+
+    alert("Friend request sent to @" + person.username + ".");
+  });
+
+  // CREATE GROUP CHAT
+  $("newGroupButton")?.addEventListener("click", async () => {
+    if (!currentUser || !supabaseClient) return;
+
+    await loadFriends();
+
+    if (!friends.length) {
+      alert("Add some friends before creating a group.");
+      return;
+    }
+
+    const usernames = friends.map(friend => "@" + friend.username).join(", ");
+    const answer = prompt(
+      "Enter the usernames to add, separated by commas.\nYour friends: " + usernames
+    );
+
+    if (!answer) return;
+
+    const selected = answer
+      .split(",")
+      .map(name => name.trim().replace(/^@/, "").toLowerCase())
+      .filter(Boolean);
+
+    const members = friends.filter(friend =>
+      selected.includes(friend.username.toLowerCase())
+    );
+
+    if (!members.length) {
+      alert("No matching friends were selected.");
+      return;
+    }
+
+    const groupName = prompt("Choose a name for your group:")?.trim();
+    if (!groupName) return;
+
+    const { data: conversation, error: createError } =
+      await supabaseClient
+        .from("conversations")
+        .insert({
+          name: groupName,
+          is_group: true
+        })
+        .select()
+        .single();
+
+    if (createError) {
+      alert("Could not create group: " + createError.message);
+      return;
+    }
+
+    const memberRows = [
+      { conversation_id: conversation.id, user_id: currentUser.id },
+      ...members.map(friend => ({
+        conversation_id: conversation.id,
+        user_id: friend.id
+      }))
+    ];
+
+    const { error: memberError } = await supabaseClient
+      .from("conversation_members")
+      .insert(memberRows);
+
+    if (memberError) {
+      alert("Group created, but adding members failed: " + memberError.message);
+      return;
+    }
+
+    await loadConversations();
+    await openConversation(conversation.id);
+  });
+
+  // PROFILE EDITING
+  $("saveProfile")?.addEventListener("click", async () => {
+    if (!currentUser || !supabaseClient) return;
+
+    const displayName = $("editDisplayName").value.trim();
+    const username = $("editUsername").value.trim().toLowerCase();
+
+    if (!displayName || !/^[a-z0-9_]{3,20}$/.test(username)) {
+      message($("profileMessage"), "Enter a display name and a valid username.");
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("profiles")
+      .update({
+        display_name: displayName,
+        username
+      })
+      .eq("id", currentUser.id);
+
+    if (error) {
+      message($("profileMessage"), "Could not save: " + error.message);
+      return;
+    }
+
+    currentProfile.display_name = displayName;
+    currentProfile.username = username;
+    updateProfileDisplay();
+
+    message($("profileMessage"), "Profile saved successfully.", "success");
+  });
+
+  // CAMERA
+  async function startCamera() {
+    const video = $("cameraVideo");
+    const placeholder = $("cameraPlaceholder");
+
+    if (!video) return;
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      message($("cameraMessage"), "Camera access is not available in this browser. Use HTTPS and check your browser permissions.");
+      return;
+    }
+
+    stopCamera();
+
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: cameraFacing },
+        audio: false
+      });
+
+      video.srcObject = cameraStream;
+      video.classList.remove("hidden");
+      if (placeholder) placeholder.classList.add("hidden");
+
+      await video.play();
+      message($("cameraMessage"), "Camera ready.", "success");
+    } catch (error) {
+      message($("cameraMessage"), "Camera unavailable. Check your browser permissions and try again.");
+      console.error(error);
+    }
+  }
+
+  function stopCamera() {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+    }
+
+    const video = $("cameraVideo");
+    if (video) {
+      video.pause();
+      video.srcObject = null;
+    }
+  }
+
+  $("startCamera")?.addEventListener("click", startCamera);
+
+  $("switchCamera")?.addEventListener("click", async () => {
+    cameraFacing = cameraFacing === "user" ? "environment" : "user";
+    if (cameraStream) await startCamera();
+  });
+
+  $("takePhoto")?.addEventListener("click", () => {
+    const video = $("cameraVideo");
+
+    if (!video || !cameraStream || !video.videoWidth) {
+      message($("cameraMessage"), "Start your camera before taking a photo.");
+      return;
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext("2d");
+
+    if (cameraFacing === "user") {
+      context.translate(canvas.width, 0);
+      context.scale(-1, 1);
+    }
+
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const link = document.createElement("a");
+    link.download = "wsg-photo-" + Date.now() + ".png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+
+    message($("cameraMessage"), "Photo saved to your device.", "success");
+  });
+
+  // OPEN DEVICE GALLERY
+  $("openGallery")?.addEventListener("click", () => {
+    const picker = document.createElement("input");
+    picker.type = "file";
+    picker.accept = "image/*,video/*";
+    picker.multiple = true;
+
+    picker.addEventListener("change", () => {
+      if (!picker.files?.length) return;
+
+      message(
+        $("cameraMessage"),
+        picker.files.length + " file(s) selected. Gallery uploads will be connected in the next setup stage.",
+        "success"
+      );
+    });
+
+    picker.click();
+  });
+
+  // SIGN OUT
+  $("signOutButton")?.addEventListener("click", async () => {
+    stopCamera();
+
+    if (realtimeChannel && supabaseClient) {
+      await supabaseClient.removeChannel(realtimeChannel);
+      realtimeChannel = null;
+    }
+
+    if (supabaseClient) {
+      await supabaseClient.auth.signOut();
+    }
+
+    currentUser = null;
+    currentProfile = null;
+    activeConversation = null;
+    friends = [];
+    conversations = [];
+
+    showAuth();
+  });
+
+  // INITIAL STARTUP
+  if (supabaseClient) {
+    loadSession();
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session) {
+        currentUser = null;
+        currentProfile = null;
+        showAuth();
+      }
+    });
+  } else {
+    showAuth();
+    console.warn("WSG: Add your Supabase project details to config.js.");
+  }
+
+})();
+</script>
+
