@@ -699,7 +699,7 @@
     });
   });
   // Share app state with the other WSG code sections
-  Object.defineProperties(window, {
+  Object.defineProperties(window, {})();
     currentUser: { get: () => currentUser, set: value => currentUser = value },
     currentProfile: { get: () => currentProfile, set: value => currentProfile = value },
     activeConversation: { get: () => activeConversation, set: value => activeConversation = value },
