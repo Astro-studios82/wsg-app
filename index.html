@@ -700,28 +700,29 @@
   });
   // Share app state with the other WSG code sections
   Object.defineProperties(window, {})();
-    currentUser: { get: () => currentUser, set: value => currentUser = value },
-    currentProfile: { get: () => currentProfile, set: value => currentProfile = value },
-    activeConversation: { get: () => activeConversation, set: value => activeConversation = value },
-    realtimeChannel: { get: () => realtimeChannel, set: value => realtimeChannel = value },
-    cameraStream: { get: () => cameraStream, set: value => cameraStream = value },
-    cameraFacing: { get: () => cameraFacing, set: value => cameraFacing = value },
-    friends: { get: () => friends, set: value => friends = value },
-    conversations: { get: () => conversations, set: value => conversations = value },
-    supabaseClient: { get: () => supabaseClient }
-  });
+ Object.defineProperties(window, {
+  currentUser: { get: () => currentUser, set: value => currentUser = value },
+  currentProfile: { get: () => currentProfile, set: value => currentProfile = value },
+  activeConversation: { get: () => activeConversation, set: value => activeConversation = value },
+  realtimeChannel: { get: () => realtimeChannel, set: value => realtimeChannel = value },
+  cameraStream: { get: () => cameraStream, set: value => cameraStream = value },
+  cameraFacing: { get: () => cameraFacing, set: value => cameraFacing = value },
+  friends: { get: () => friends, set: value => friends = value },
+  conversations: { get: () => conversations, set: value => conversations = value },
+  supabaseClient: { get: () => supabaseClient }
+});
 
-  Object.assign(window, {
-    message,
-    escapeHTML,
-    initials,
-    showAuth,
-    showApp,
-    updateProfileDisplay,
-    loadFriends,
-    loadConversations,
-    openConversation
-  });
+Object.assign(window, {
+  message,
+  escapeHTML,
+  initials,
+  showAuth,
+  showApp,
+  updateProfileDisplay,
+  loadFriends,
+  loadConversations,
+  openConversation
+});
 
 </script>
 
