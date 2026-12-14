@@ -264,7 +264,7 @@ function setAuthMode(signup) {
 }
 
 $("switchAuth").addEventListener("click", () => {
-  setAuthMode(!$("signupForm").classList.contains("hidden"));
+  setAuthMode($("signupForm").classList.contains("hidden"));
 });
 
 async function loadProfile() {
