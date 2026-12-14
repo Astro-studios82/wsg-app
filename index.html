@@ -1070,33 +1070,7 @@ $("viewerDelete").addEventListener("click", async () => {
 
   currentMediaIndex = Math.min(currentMediaIndex, mediaFiles.length - 1);
   renderMediaViewer();
-  await loadMedia();
-});
-  if (error) {
-    $("photoEmpty").textContent = "Media storage needs to be configured in Supabase.";
-    return;
-  }
-  if (!data?.length) {
-    $("photoEmpty").classList.remove("hidden");
-    return;
-  }
-  $("photoEmpty").classList.add("hidden");
-
-  for (const file of data) {
-    const path = user.id + "/" + file.name;
-    const { data: signed } = await client.storage.from("wsg-media").createSignedUrl(path, 3600);
-    if (!signed?.signedUrl) continue;
-
-    const isVideo = /\.(mp4|webm|mov)$/i.test(file.name);
-    const media = document.createElement(isVideo ? "video" : "img");
-    media.src = signed.signedUrl;
-    if (isVideo) {
-      media.controls = true;
-      media.playsInline = true;
-    }
-    grid.appendChild(media);
-  }
-}
+ 
 
 function chooseMedia() {
   $("mediaPicker").click();
