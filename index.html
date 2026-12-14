@@ -48,13 +48,15 @@ input:focus{outline:1px solid var(--blue)}
 /* CAMERA */
 #page-camera{height:100dvh;min-height:100dvh;background:#000;overflow:hidden;position:relative}
 .camera-screen{position:absolute;inset:0;background:#000;overflow:hidden}
-#cameraVideo{
-  position:absolute;
-  width:100%;
-  height:100%;
-  inset:0;
-object-fit:cover;
-  background:#000;
+#cameraVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  background: #000;
+  transform: none;
 }
 #cameraPlaceholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#000;z-index:2;padding:25px}
 #cameraPlaceholder p{color:#aaa;font-size:13px}
