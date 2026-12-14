@@ -1340,7 +1340,10 @@ $("addFriend").addEventListener("click", async () => {
   }
   alert("Friend request sent to @" + person.username + ".");
 });
-
+$("profileAddFriend").addEventListener("click", () => {
+  openPage("chats");
+  $("addFriend").click();
+});
 $("newGroup").addEventListener("click", async () => {
   await loadFriends();
   if (!friends.length) {
