@@ -576,7 +576,47 @@ async function startCamera() {
 }
 
 $("enableCamera").addEventListener("click", startCamera);
+async function setCameraZoom(value) {
+  if (!stream || facing !== "environment") return;
 
+  const track = stream.getVideoTracks()[0];
+  const capabilities = track.getCapabilities?.();
+
+  if (!capabilities?.zoom) {
+    say("cameraHint", "Your browser does not expose camera zoom controls.", true);
+    return;
+  }
+
+  const zoom = Number(value);
+
+  if (zoom < capabilities.zoom.min || zoom > capabilities.zoom.max) {
+    say("cameraHint", zoom === 0.5
+      ? "Your ultra-wide camera lens isn't available through this browser."
+      : "That zoom level isn't supported by your camera.", true);
+    return;
+  }
+
+  try {
+    await track.applyConstraints({
+      advanced: [{ zoom }]
+    });
+
+    document.querySelectorAll(".zoom-controls button").forEach(button => {
+      button.classList.toggle(
+        "selected",
+        Number(button.dataset.zoom) === zoom
+      );
+    });
+
+    say("cameraHint", zoom + "x zoom");
+  } catch (error) {
+    say("cameraHint", "That zoom level isn't supported on this camera.", true);
+  }
+}
+
+document.querySelectorAll(".zoom-controls button").forEach(button => {
+  button.addEventListener("click", () => setCameraZoom(button.dataset.zoom));
+});
 async function flipCamera() {
   facing = facing === "user" ? "environment" : "user";
   stopCamera();
