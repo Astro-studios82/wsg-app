@@ -916,6 +916,15 @@ $("confirmAvatar").addEventListener("click", async () => {
 
   openPage("camera");
 });
+  function updateProfileAvatarDisplays() {
+  if (!profile) return;
+
+  const style = profile.avatar_style || "male";
+  const color = profile.avatar_color || "#3985ff";
+
+  renderAvatar($("profileAvatar"), style, color);
+  renderAvatar($("quickAvatar"), style, color);
+}
   let hash = 0;
   for (let i = 0; i < id.length; i++) {
     hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
