@@ -76,8 +76,17 @@ input:focus{outline:1px solid var(--blue)}
 }
 .shutter{width:78px;height:78px;border:6px solid white;border-radius:50%;background:transparent;box-shadow:0 0 0 2px #777}
 .shutter.recording{border-color:#ff4242;background:#ff4242}
-.camera-hint{position:absolute;z-index:5;bottom:calc(120px + env(safe-area-inset-bottom));left:15px;right:15px;text-align:center;font-size:12px;color:white;text-shadow:0 1px 5px black}
-#recordTimer{color:#ff5555;font-weight:800}
+.camera-hint {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(185px + env(safe-area-inset-bottom));
+  left: 15px;
+  right: 15px;
+  text-align: center;
+  font-size: 12px;
+  color: white;
+  text-shadow: 0 1px 5px black;
+}
 /* PHOTOS */
 #page-photos{padding-bottom:90px}
 .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px}
