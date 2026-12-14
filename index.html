@@ -763,7 +763,10 @@ $("confirmAvatar").addEventListener("click", async () => {
 
   await loadFriends();
   await loadConversations();
-
+if (!profile.avatar_selected) {
+  openAvatarSetup();
+  return;
+}
   openPage("camera");
 });// WSG AVATAR SYSTEM
 
