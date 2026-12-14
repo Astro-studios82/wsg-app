@@ -296,31 +296,32 @@ input:focus{outline:1px solid var(--blue)}
   <div class="panel"><p class="muted">Share a one-time location pin only when you choose. Location sharing is optional.</p><button class="primary" id="shareLocation">Share one-time pin</button><p id="mapMessage" class="muted"></p></div>
  </section>
 
- <section id="page-profile" class="page">
-  <div class="topbar"><b class="page-title">Profile</b></div>
-  <div class="panel profile-card"><div class="avatar" id="profileAvatar">?</div><h2 id="profileName">Your name</h2><p id="profileUsername" class="muted">@username</p></div>
-  <div class="panel">
-   <div class="field"><label>DISPLAY NAME</label><input id="editName"></div>
-   <button class="primary" id="saveProfile">Save profile</button>
-   <p id="profileMessage"></p>
-  </div>
- </section>
-<section id="page-quick-profile" class="page quick-profile-page">
+<section id="page-profile" class="page">
   <div class="topbar">
-    <button class="secondary" id="closeQuickProfile">‹</button>
-    <b>My Profile</b>
-    <button class="secondary" id="quickShare">Share</button>
+    <button class="secondary" data-page="camera">‹</button>
+    <b class="page-title">Profile</b>
+    <button class="secondary" id="profileSettings">⚙</button>
   </div>
-  <div class="quick-hero">
-    <div class="quick-avatar" id="quickAvatar">?</div>
-    <h1 id="quickName">Your name</h1>
-    <p id="quickUsername">@username</p>
+  <div class="panel profile-card">
+    <div class="avatar" id="profileAvatar">?</div>
+    <h2 id="profileName">Your name</h2>
+    <p id="profileUsername" class="muted">@username</p>
   </div>
-  <div class="quick-actions">
-    <button id="quickEditProfile">Edit profile</button>
-    <button id="quickCopyUsername">Copy username</button>
-    <button id="quickShareLink">Share account</button>
-    <button id="quickSettings">Settings</button>
+  <div class="panel">
+    <div class="field">
+      <label>DISPLAY NAME</label>
+      <input id="editName" maxlength="30">
+    </div>
+    <button class="primary" id="saveProfile">Save profile</button>
+    <p id="profileMessage"></p>
+  </div>
+  <div class="panel">
+    <button class="secondary" id="profileCopyUsername" style="width:100%;margin-bottom:10px">Copy username</button>
+    <button class="secondary" id="shareAccount" style="width:100%;margin-bottom:10px">Share my WSG account</button>
+    <button class="secondary" id="profileAddFriend" style="width:100%">＋ Add friend</button>
+  </div>
+  <div class="panel action-list">
+    <button id="profileSignOut">Sign out</button>
   </div>
 </section>
 
