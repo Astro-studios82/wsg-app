@@ -629,6 +629,10 @@ async function signOut() {
 $("signOut").addEventListener("click", signOut);
 
 function openPage(name) {
+  if (name === "quick-profile" || name === "shared-profile") return;
+
+  activePage = name;
+
   document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
   const target = $("page-" + name);
   if (target) target.classList.add("active");
@@ -637,10 +641,16 @@ function openPage(name) {
     button.classList.toggle("active", button.dataset.page === name);
   });
 
+  $("app").querySelector(".bottom-nav").classList.toggle(
+    "hidden", name === "photos"
+  );
+
   if (name !== "camera") stopCamera();
+
   if (name === "camera" && localStorage.getItem("wsg-camera-approved") === "yes") {
     startCamera();
   }
+
   if (name === "photos") loadMedia();
 }
 
