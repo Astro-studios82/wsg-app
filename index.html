@@ -316,7 +316,8 @@ async function loadProfile() {
 
   $("profileName").textContent = profile.display_name || "WSG User";
   $("profileUsername").textContent = "@" + (profile.username || "user");
-  $("profileAvatar").textContent = initials(profile.display_name);
+ $("profileAvatar").textContent = initials(profile.display_name);
+$("profileAvatar").style.backgroundColor = avatarColorForAccount(user.id);
   $("editName").value = profile.display_name || "";
 }
 
