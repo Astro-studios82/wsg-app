@@ -249,6 +249,43 @@ input:focus{outline:1px solid var(--blue)}
 </section>
 
 <div id="app" class="hidden">
+  <section id="page-avatar-setup" class="page avatar-setup">
+  <div class="avatar-setup-content">
+    <div class="logo">ws<span>g</span></div>
+    <h1>Choose your avatar</h1>
+    <p class="muted">Pick your silhouette and a colour.</p>
+
+    <div class="avatar-preview" id="avatarPreview"></div>
+
+    <h3>Choose your style</h3>
+    <div class="avatar-options">
+      <button type="button" class="avatar-option selected" data-avatar-style="male">
+        <span id="malePreview"></span>
+        <small>Male</small>
+      </button>
+
+      <button type="button" class="avatar-option" data-avatar-style="female">
+        <span id="femalePreview"></span>
+        <small>Female</small>
+      </button>
+    </div>
+
+    <h3>Choose your colour</h3>
+    <div class="avatar-colours" id="avatarColours">
+      <button type="button" data-avatar-color="#3985ff" style="background:#3985ff"></button>
+      <button type="button" data-avatar-color="#8658d6" style="background:#8658d6"></button>
+      <button type="button" data-avatar-color="#159b85" style="background:#159b85"></button>
+      <button type="button" data-avatar-color="#d47b38" style="background:#d47b38"></button>
+      <button type="button" data-avatar-color="#d34e75" style="background:#d34e75"></button>
+      <button type="button" data-avatar-color="#537a9e" style="background:#537a9e"></button>
+      <button type="button" data-avatar-color="#a451a8" style="background:#a451a8"></button>
+      <button type="button" data-avatar-color="#8b9b36" style="background:#8b9b36"></button>
+    </div>
+
+    <button class="primary" id="confirmAvatar">Continue to WSG</button>
+    <p id="avatarMessage" class="muted"></p>
+  </div>
+</section>
  <section id="page-camera" class="page active">
   <div class="camera-screen">
    <video id="cameraVideo" autoplay playsinline muted></video>
