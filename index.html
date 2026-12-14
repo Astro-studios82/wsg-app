@@ -1031,7 +1031,93 @@ $("profileAvatar").style.backgroundColor = avatarColorForAccount(user.id);
   say("profileMessage", "Profile saved.");
 });
 
+async function openSharedProfile(id) {
+  if (!user || !id) return;
 
+  const { data, error } = await client.from("profiles")
+    .select("id,username,display_name")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error || !data) {
+    alert("That WSG profile could not be found. Check your profile access settings.");
+    return;
+  }
+
+  sharedProfile = data;
+
+  $("sharedAvatar").textContent = initials(data.display_name);
+  $("sharedAvatar").style.backgroundColor = avatarColorForAccount(data.id);
+  $("sharedName").textContent = data.display_name || "WSG User";
+  $("sharedUsername").textContent = "@" + data.username;
+
+  if (data.id === user.id) {
+    $("sharedMessage").textContent = "This is your own WSG account.";
+    $("sharedAddFriend").textContent = "Your account";
+    $("sharedAddFriend").disabled = true;
+  } else {
+    $("sharedMessage").textContent = "Connect with this person on WSG.";
+    $("sharedAddFriend").textContent = "＋ Add Friend";
+    $("sharedAddFriend").disabled = false;
+  }
+
+  stopCamera();
+  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+  $("page-shared-profile").classList.add("active");
+  $("app").querySelector(".bottom-nav").classList.add("hidden");
+}
+
+$("closeSharedProfile").addEventListener("click", () => {
+  $("page-shared-profile").classList.remove("active");
+  history.replaceState({}, "", location.pathname);
+  openPage("camera");
+});
+
+$("sharedAddFriend").addEventListener("click", async () => {
+  if (!user || !sharedProfile || sharedProfile.id === user.id) return;
+
+  const button = $("sharedAddFriend");
+  button.disabled = true;
+  button.textContent = "Sending...";
+
+  const { data: existingA, error: errorA } = await client.from("friendships")
+    .select("id,status")
+    .eq("requester_id", user.id)
+    .eq("addressee_id", sharedProfile.id)
+    .maybeSingle();
+
+  const { data: existingB, error: errorB } = await client.from("friendships")
+    .select("id,status")
+    .eq("requester_id", sharedProfile.id)
+    .eq("addressee_id", user.id)
+    .maybeSingle();
+
+  if (errorA || errorB) {
+    button.disabled = false;
+    button.textContent = "＋ Add Friend";
+    return alert("Could not check existing friendship.");
+  }
+
+  if (existingA || existingB) {
+    button.textContent = "Request already exists";
+    return;
+  }
+
+  const { error } = await client.from("friendships").insert({
+    requester_id: user.id,
+    addressee_id: sharedProfile.id,
+    status: "pending"
+  });
+
+  if (error) {
+    button.disabled = false;
+    button.textContent = "＋ Add Friend";
+    alert("Friend request could not be sent: " + error.message);
+    return;
+  }
+
+  button.textContent = "Request sent ✓";
+});
 async function loadFriends() {
   if (!user) return;
   const { data, error } = await client.from("friendships")
