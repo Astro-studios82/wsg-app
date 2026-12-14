@@ -678,7 +678,8 @@ $("saveProfile").addEventListener("click", async () => {
   if (error) return say("profileMessage", error.message, true);
   profile.display_name = name;
   $("profileName").textContent = name;
-  $("profileAvatar").textContent = initials(name);
+$("profileAvatar").textContent = initials(name);
+$("profileAvatar").style.backgroundColor = avatarColorForAccount(user.id);
   say("profileMessage", "Profile saved.");
 });
 
