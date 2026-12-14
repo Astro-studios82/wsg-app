@@ -646,27 +646,48 @@ function uploadBlob(blob, extension, contentType) {
 
 async function capturePhoto() {
   if (!stream) return say("cameraHint", "Enable the camera first.");
-  const video = $("cameraVideo");
-  if (!video.videoWidth) return say("cameraHint", "Camera is still starting.");
 
-  const canvas = document.createElement("canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  const ctx = canvas.getContext("2d");
- 
-  ctx.drawImage(video, 0, 0);
+  say("cameraHint", "Capturing photo...");
 
-  canvas.toBlob(async blob => {
-    if (!blob) return say("cameraHint", "Could not capture photo.", true);
-    say("cameraHint", "Saving photo...");
-    try {
-      await uploadBlob(blob, "jpg", "image/jpeg");
-      say("cameraHint", "Photo saved to your WSG Photos.");
-    } catch (error) {
-      console.error(error);
-      say("cameraHint", "Could not save. Check the WSG media storage setup.", true);
+  try {
+    const track = stream.getVideoTracks()[0];
+    let blob = null;
+
+    if ("ImageCapture" in window) {
+      try {
+        const capture = new ImageCapture(track);
+        blob = await capture.takePhoto();
+      } catch (error) {
+        console.warn("Full-resolution capture unavailable:", error);
+      }
     }
-  }, "image/jpeg", 0.92);
+
+    if (!blob) {
+      const video = $("cameraVideo");
+      if (!video.videoWidth) {
+        return say("cameraHint", "Camera is still starting.", true);
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0);
+
+      blob = await new Promise(resolve =>
+        canvas.toBlob(resolve, "image/jpeg", 0.95)
+      );
+    }
+
+    if (!blob) throw new Error("Photo capture failed.");
+
+    await uploadBlob(blob, "jpg", "image/jpeg");
+    say("cameraHint", "High-quality photo saved!");
+  } catch (error) {
+    console.error(error);
+    say("cameraHint", "Could not save photo: " + error.message, true);
+  }
 }
 
 $("shutter").addEventListener("click", async () => {
