@@ -1687,7 +1687,7 @@ async function openSharedProfile(id) {
   if (!user || !id) return;
 
   const { data, error } = await client.from("profiles")
-    .select("id,username,display_name")
+    .select("id,username,display_name,avatar_style,avatar_color")
     .eq("id", id)
     .maybeSingle();
 
