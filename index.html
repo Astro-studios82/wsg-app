@@ -372,7 +372,19 @@ input:focus{outline:1px solid var(--blue)}
  <div id="messageList"></div>
  <form class="compose" id="messageForm"><input id="messageInput" maxlength="2000" placeholder="Message..." required><button>➤</button></form>
 </div>
-
+<div id="mediaViewer" class="media-viewer hidden">
+  <div class="viewer-top">
+    <button class="secondary" id="closeMediaViewer">‹ Back</button>
+    <span id="viewerCounter" class="muted"></span>
+    <button class="secondary" id="viewerSave">↓ Save</button>
+  </div>
+  <div class="viewer-stage" id="viewerStage"></div>
+  <div class="viewer-bottom">
+    <button id="viewerPrevious">‹</button>
+    <button class="delete-media" id="viewerDelete">Delete</button>
+    <button id="viewerNext">›</button>
+  </div>
+</div>
 <script>
 (() => {
 "use strict";
