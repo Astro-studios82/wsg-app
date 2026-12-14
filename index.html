@@ -883,8 +883,9 @@ async function startRecording() {
       const ext = type.includes("mp4") ? "mp4" : "webm";
       say("cameraHint", "Saving video...");
       try {
-        await uploadBlob(blob, ext, type);
-        say("cameraHint", "Video saved to your WSG Photos.");
+       await uploadBlob(blob, ext, type);
+await saveBlobToDevice(blob, "WSG-" + Date.now() + "." + ext);
+say("cameraHint", "Video saved to WSG and offered to your device!");
       } catch (error) {
         console.error(error);
         say("cameraHint", "Video could not be saved. Check media storage setup.", true);
