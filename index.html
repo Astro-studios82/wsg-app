@@ -778,7 +778,34 @@ function uploadBlob(blob, extension, contentType) {
     resolve(path);
   });
 }
+async function saveBlobToDevice(blob, filename) {
+  const file = new File([blob], filename, {
+    type: blob.type || "application/octet-stream"
+  });
 
+  try {
+    if (navigator.share && navigator.canShare?.({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: "Save from WSG"
+      });
+      return;
+    }
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    console.warn("Device share unavailable:", error);
+  }
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
 async function capturePhoto() {
   if (!stream) return say("cameraHint", "Enable the camera first.");
 
