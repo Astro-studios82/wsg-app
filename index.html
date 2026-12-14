@@ -886,12 +886,163 @@ $("switchMode").addEventListener("click", toggleVideoMode);
 
 async function loadMedia() {
   if (!client || !user) return;
+
   const grid = $("photoGrid");
   grid.innerHTML = "";
+  mediaFiles = [];
+
   const { data, error } = await client.storage.from("wsg-media").list(user.id, {
     limit: 100,
     sortBy: { column: "created_at", order: "desc" }
   });
+
+  if (error) {
+    $("photoEmpty").textContent = "Media storage needs to be configured in Supabase.";
+    $("photoEmpty").classList.remove("hidden");
+    return;
+  }
+
+  if (!data?.length) {
+    $("photoEmpty").textContent = "Your saved WSG photos and videos will appear here.";
+    $("photoEmpty").classList.remove("hidden");
+    return;
+  }
+
+  $("photoEmpty").classList.add("hidden");
+
+  for (const file of data) {
+    const path = user.id + "/" + file.name;
+
+    const { data: signed, error: signedError } = await client.storage
+      .from("wsg-media")
+      .createSignedUrl(path, 3600);
+
+    if (signedError || !signed?.signedUrl) continue;
+
+    const isVideo = /\.(mp4|webm|mov)$/i.test(file.name);
+
+    const item = {
+      name: file.name,
+      path,
+      url: signed.signedUrl,
+      isVideo
+    };
+
+    mediaFiles.push(item);
+
+    const tile = document.createElement("div");
+    tile.className = "media-tile";
+
+    const media = document.createElement(isVideo ? "video" : "img");
+    media.src = item.url;
+
+    if (isVideo) {
+      media.muted = true;
+      media.playsInline = true;
+      media.preload = "metadata";
+    }
+
+    tile.appendChild(media);
+
+    if (isVideo) {
+      const mark = document.createElement("span");
+      mark.className = "video-mark";
+      mark.textContent = "▶ VIDEO";
+      tile.appendChild(mark);
+    }
+
+    tile.addEventListener("click", () => openMediaViewer(mediaFiles.indexOf(item)));
+    grid.appendChild(tile);
+  }
+}
+
+function openMediaViewer(index) {
+  if (!mediaFiles.length) return;
+
+  currentMediaIndex = index;
+  renderMediaViewer();
+  $("mediaViewer").classList.remove("hidden");
+}
+
+function renderMediaViewer() {
+  const item = mediaFiles[currentMediaIndex];
+  if (!item) return;
+
+  if (currentViewerUrl) {
+    URL.revokeObjectURL(currentViewerUrl);
+    currentViewerUrl = null;
+  }
+
+  const stage = $("viewerStage");
+  stage.innerHTML = "";
+
+  const media = document.createElement(item.isVideo ? "video" : "img");
+  media.src = item.url;
+
+  if (item.isVideo) {
+    media.controls = true;
+    media.autoplay = true;
+    media.playsInline = true;
+  }
+
+  stage.appendChild(media);
+
+  $("viewerCounter").textContent =
+    (currentMediaIndex + 1) + " / " + mediaFiles.length;
+}
+
+function closeMediaViewer() {
+  const video = $("viewerStage").querySelector("video");
+  if (video) video.pause();
+
+  $("mediaViewer").classList.add("hidden");
+  $("viewerStage").innerHTML = "";
+}
+
+$("closeMediaViewer").addEventListener("click", closeMediaViewer);
+
+$("viewerPrevious").addEventListener("click", () => {
+  if (!mediaFiles.length) return;
+  currentMediaIndex = (currentMediaIndex - 1 + mediaFiles.length) % mediaFiles.length;
+  renderMediaViewer();
+});
+
+$("viewerNext").addEventListener("click", () => {
+  if (!mediaFiles.length) return;
+  currentMediaIndex = (currentMediaIndex + 1) % mediaFiles.length;
+  renderMediaViewer();
+});
+
+$("viewerDelete").addEventListener("click", async () => {
+  const item = mediaFiles[currentMediaIndex];
+  if (!item || !confirm("Permanently delete this " + (item.isVideo ? "video" : "photo") + "?")) return;
+
+  const button = $("viewerDelete");
+  button.disabled = true;
+  button.textContent = "Deleting...";
+
+  const { error } = await client.storage.from("wsg-media").remove([item.path]);
+
+  button.disabled = false;
+  button.textContent = "Delete";
+
+  if (error) {
+    alert("Could not delete this file: " + error.message);
+    return;
+  }
+
+  mediaFiles.splice(currentMediaIndex, 1);
+
+  if (!mediaFiles.length) {
+    closeMediaViewer();
+    await loadMedia();
+    return;
+  }
+
+  currentMediaIndex = Math.min(currentMediaIndex, mediaFiles.length - 1);
+  renderMediaViewer();
+  await loadMedia();
+});
   if (error) {
     $("photoEmpty").textContent = "Media storage needs to be configured in Supabase.";
     return;
