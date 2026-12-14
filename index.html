@@ -917,7 +917,86 @@ function chooseMedia() {
 }
 $("importMedia").addEventListener("click", chooseMedia);
 $("importMedia2").addEventListener("click", chooseMedia);
-$("openProfileTop").addEventListener("click", () => openPage("profile"));
+function openQuickProfile() {
+  if (!user || !profile) return;
+
+  quickProfileReturn = activePage;
+  $("quickAvatar").textContent = initials(profile.display_name);
+  $("quickAvatar").style.backgroundColor = avatarColorForAccount(user.id);
+  $("quickName").textContent = profile.display_name || "WSG User";
+  $("quickUsername").textContent = "@" + profile.username;
+
+  stopCamera();
+  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+  $("page-quick-profile").classList.add("active");
+  $("app").querySelector(".bottom-nav").classList.add("hidden");
+}
+
+function closeQuickProfile() {
+  $("page-quick-profile").classList.remove("active");
+  openPage(quickProfileReturn || "camera");
+}
+
+$("openProfileTop").addEventListener("click", openQuickProfile);
+$("closeQuickProfile").addEventListener("click", closeQuickProfile);
+
+document.querySelectorAll(".quick-trigger").forEach(button => {
+  button.addEventListener("click", openQuickProfile);
+});
+
+$("quickEditProfile").addEventListener("click", () => {
+  closeQuickProfile();
+  openPage("profile");
+});
+
+$("quickSettings").addEventListener("click", () => {
+  closeQuickProfile();
+  openPage("settings");
+});
+
+$("quickCopyUsername").addEventListener("click", copyUsername);
+$("profileCopyUsername").addEventListener("click", copyUsername);
+$("quickShare").addEventListener("click", shareAccount);
+$("quickShareLink").addEventListener("click", shareAccount);
+$("shareAccount").addEventListener("click", shareAccount);
+$("profileSettings").addEventListener("click", () => openPage("settings"));
+$("profileSignOut").addEventListener("click", signOut);
+
+async function copyUsername() {
+  if (!profile?.username) return;
+  try {
+    await navigator.clipboard.writeText("@" + profile.username);
+    alert("Username copied!");
+  } catch {
+    prompt("Copy your WSG username:", "@" + profile.username);
+  }
+}
+
+async function shareAccount() {
+  if (!user) return;
+
+  const link = location.origin + location.pathname +
+    "?profile=" + encodeURIComponent(user.id);
+
+  const shareData = {
+    title: "Add me on WSG",
+    text: "Find me on WSG: @" + profile.username,
+    url: link
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else {
+      await navigator.clipboard.writeText(link);
+      alert("Your WSG profile link has been copied!");
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      prompt("Copy your WSG profile link:", link);
+    }
+  }
+}
 $("openPhotosSide").addEventListener("click", () => openPage("photos"));
 $("openPhotosBottom").addEventListener("click", () => openPage("photos"));
 
