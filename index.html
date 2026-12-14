@@ -208,7 +208,19 @@ input:focus{outline:1px solid var(--blue)}
 .viewer-bottom .delete-media{background:#7e2020;border-color:#a33}
 .photo-grid img,.photo-grid video{cursor:pointer}
 .photo-grid video{pointer-events:none}
-.photo-grid .media-tile{position:relative;overflow:hidden}
+.photo-grid .media-tile{
+  position:relative;
+  overflow:hidden;
+  aspect-ratio:1;
+  background:#171717;
+}
+.photo-grid .media-tile img,
+.photo-grid .media-tile video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
 .media-tile .video-mark{position:absolute;right:7px;bottom:7px;background:#000b;padding:4px 7px;border-radius:8px;font-size:12px}
 .bottom-nav.hidden{display:none}
 </style>
