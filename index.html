@@ -173,7 +173,12 @@ input:focus{outline:1px solid var(--blue)}
     <button class="cam-btn" id="openPhotosSide" title="Photos">▧</button>
    </div>
    <div class="camera-hint" id="cameraHint">Photo mode</div>
-   <div class="camera-bottom">
+  <div id="zoomControls" class="zoom-controls hidden">
+  <button type="button" data-zoom="0.5">0.5x</button>
+  <button type="button" data-zoom="1" class="selected">1x</button>
+  <button type="button" data-zoom="2">2x</button>
+</div>
+    <div class="camera-bottom">
     <button class="cam-btn" id="openPhotosBottom">▧</button>
     <button class="shutter" id="shutter" aria-label="Capture"></button>
     <button class="cam-btn" id="switchMode">●</button>
