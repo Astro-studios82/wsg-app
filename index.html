@@ -132,6 +132,36 @@ input:focus{outline:1px solid var(--blue)}
 
 .bottom-nav small {
   font-size: 10px;
+  .zoom-controls {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(115px + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.zoom-controls button {
+  width: 48px;
+  height: 38px;
+  border: 0;
+  border-radius: 22px;
+  background: #222b;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.zoom-controls button.selected {
+  background: white;
+  color: black;
+}
+
+#cameraHint {
+  bottom: calc(165px + env(safe-area-inset-bottom));
+}
 }
 </style>
 </head>
