@@ -901,85 +901,63 @@ Object.assign(window, {
   });
 
   // CAMERA
-  async function startCamera() {
-    const video = $("cameraVideo");
-    const placeholder = $("cameraPlaceholder");
+  
+async function renderCamera(){
+  $('main').innerHTML = `
+    <div class="camera-fullscreen">
+      <video id="cameraVideo" autoplay playsinline muted></video>
 
-    if (!video) return;
+      <div id="cameraPlaceholder" class="camera-placeholder">
+        <div class="camera-enable">
+          <div style="font-size:42px">◎</div>
+          <h2>WSG Camera</h2>
+          <p>Tap below to enable your camera.</p>
+          <button id="enableCamera" class="primary">Enable camera</button>
+        </div>
+      </div>
 
-    if (!navigator.mediaDevices?.getUserMedia) {
-      message($("cameraMessage"), "Camera access is not available in this browser. Use HTTPS and check your browser permissions.");
-      return;
-    }
+      <div class="camera-top">
+        <button id="openPhotos" class="camera-side-button">▣</button>
+        <span>WSG</span>
+        <button id="flipCamera" class="camera-side-button">↻</button>
+      </div>
 
+      <div class="camera-right">
+        <button id="openPhotosSide" class="camera-side-button">▣</button>
+        <button id="recordVideo" class="camera-side-button">▣</button>
+        <button id="takePhoto" class="camera-side-button">📷</button>
+      </div>
+
+      <div class="camera-bottom">
+        <button id="cameraGallery" class="camera-side-button">▧</button>
+        <button id="shutter" class="camera-shutter"></button>
+        <button id="cameraMode" class="camera-side-button">☺</button>
+      </div>
+
+      <div id="cameraHint" class="camera-hint"></div>
+    </div>`;
+
+  const photos = () => {
     stopCamera();
+    state.tab = 'photos';
+    render();
+  };
 
-    try {
-      cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: cameraFacing },
-        audio: false
-      });
+  $('openPhotos').onclick = photos;
+  $('openPhotosSide').onclick = photos;
+  $('cameraGallery').onclick = photos;
+  $('enableCamera').onclick = startCamera;
+  $('flipCamera').onclick = flipCamera;
+  $('takePhoto').onclick = capturePhoto;
+  $('shutter').onclick = capturePhoto;
+  $('recordVideo').onclick = toggleVideoRecord;
 
-      video.srcObject = cameraStream;
-      video.classList.remove("hidden");
-      if (placeholder) placeholder.classList.add("hidden");
-
-      await video.play();
-      message($("cameraMessage"), "Camera ready.", "success");
-    } catch (error) {
-      message($("cameraMessage"), "Camera unavailable. Check your browser permissions and try again.");
-      console.error(error);
-    }
+  // Reuse previously granted permission where the browser allows it.
+  if(localStorage.getItem('wsg-camera-approved') === 'yes'){
+    startCamera();
   }
+}
 
-  function stopCamera() {
-    if (cameraStream) {
-      cameraStream.getTracks().forEach(track => track.stop());
-      cameraStream = null;
-    }
-
-    const video = $("cameraVideo");
-    if (video) {
-      video.pause();
-      video.srcObject = null;
-    }
-  }
-
-  $("startCamera")?.addEventListener("click", startCamera);
-
-  $("switchCamera")?.addEventListener("click", async () => {
-    cameraFacing = cameraFacing === "user" ? "environment" : "user";
-    if (cameraStream) await startCamera();
-  });
-
-  $("takePhoto")?.addEventListener("click", () => {
-    const video = $("cameraVideo");
-
-    if (!video || !cameraStream || !video.videoWidth) {
-      message($("cameraMessage"), "Start your camera before taking a photo.");
-      return;
-    }
-
-    const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-
-    const context = canvas.getContext("2d");
-
-    if (cameraFacing === "user") {
-      context.translate(canvas.width, 0);
-      context.scale(-1, 1);
-    }
-
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-    const link = document.createElement("a");
-    link.download = "wsg-photo-" + Date.now() + ".png";
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-
-    message($("cameraMessage"), "Photo saved to your device.", "success");
-  });
 
   // OPEN DEVICE GALLERY
   $("openGallery")?.addEventListener("click", () => {
