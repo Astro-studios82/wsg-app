@@ -414,6 +414,12 @@ let chatChannel = null;
 let friends = [];
 let conversations = [];
 let cameraStarting = false;
+let activePage = "camera";
+let quickProfileReturn = "camera";
+let mediaFiles = [];
+let currentMediaIndex = 0;
+let currentViewerUrl = null;
+let sharedProfile = null;
 
 function say(id, text, error = false) {
   const el = $(id);
