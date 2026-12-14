@@ -280,7 +280,13 @@ input:focus{outline:1px solid var(--blue)}
 </section>
 
  <section id="page-chats" class="page">
-  <div class="topbar"><b class="page-title">Chats</b><button class="secondary" id="newGroup">＋ Group</button></div>
+ <div class="topbar">
+  <b class="page-title">Chats</b>
+  <div class="top-actions">
+    <button class="secondary" id="newGroup">＋ Group</button>
+    <button class="profile-trigger quick-trigger">♙</button>
+  </div>
+</div>
   <button class="secondary" id="addFriend" style="margin:0 14px 12px">＋ Add friend</button>
   <input class="chat-search" id="chatSearch" placeholder="Search chats">
   <div id="chatList"><div class="empty">Your conversations will appear here.</div></div>
