@@ -1571,8 +1571,7 @@ function openQuickProfile() {
   if (!user || !profile) return;
 
   quickProfileReturn = activePage;
-  $("quickAvatar").textContent = initials(profile.display_name);
-  $("quickAvatar").style.backgroundColor = avatarColorForAccount(user.id);
+ updateProfileAvatarDisplays();
   $("quickName").textContent = profile.display_name || "WSG User";
   $("quickUsername").textContent = "@" + profile.username;
 
