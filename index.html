@@ -104,6 +104,131 @@
     .page { display: none; }
     .page.active { display: block; }
 
+/* WSG FULL-SCREEN CAMERA */
+#app:has(.camera-fullscreen) .topbar {
+  display: none;
+}
+
+#app:has(.camera-fullscreen) .main {
+  padding: 0;
+  min-height: 100dvh;
+}
+
+.camera-fullscreen {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #000;
+}
+
+.camera-fullscreen video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  background: #000;
+}
+
+.camera-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: white;
+  z-index: 2;
+}
+
+.camera-enable {
+  text-align: center;
+  padding: 25px;
+}
+
+.camera-enable p {
+  color: #aaa;
+  font-size: 13px;
+}
+
+.camera-enable button {
+  margin-top: 15px;
+}
+
+.camera-top {
+  position: absolute;
+  top: max(15px, env(safe-area-inset-top));
+  left: 15px;
+  right: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 4;
+  color: white;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.camera-right {
+  position: absolute;
+  right: 13px;
+  top: 24%;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  z-index: 5;
+}
+
+.camera-side-button {
+  width: 43px;
+  height: 43px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20,20,20,.55);
+  color: white;
+  font-size: 23px;
+  display: grid;
+  place-items: center;
+}
+
+.camera-bottom {
+  position: absolute;
+  bottom: calc(100px + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  z-index: 5;
+}
+
+.camera-shutter {
+  width: 78px;
+  height: 78px;
+  border: 6px solid white;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 3px #ffffff55;
+}
+
+.camera-hint {
+  position: absolute;
+  bottom: 180px;
+  left: 15px;
+  right: 15px;
+  text-align: center;
+  color: white;
+  font-size: 11px;
+  z-index: 6;
+}
+
+#app:has(.camera-fullscreen) .bottom-nav {
+  background: #000;
+  border-color: #222;
+}
+
     @media (max-width: 800px) {
       #app { display: block; padding-bottom: 72px; }
       .sidebar { display: none; }
