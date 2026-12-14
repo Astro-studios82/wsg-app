@@ -622,6 +622,11 @@ document.querySelectorAll(".zoom-controls button").forEach(button => {
 async function flipCamera() {
   facing = facing === "user" ? "environment" : "user";
   stopCamera();
+
+  document.querySelectorAll(".zoom-controls button").forEach(button => {
+    button.classList.toggle("selected", button.dataset.zoom === "1");
+  });
+
   await startCamera();
 }
 $("flipCamera").addEventListener("click", flipCamera);
