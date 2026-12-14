@@ -265,13 +265,19 @@ input:focus{outline:1px solid var(--blue)}
   </div>
  </section>
 
- <section id="page-photos" class="page">
-  <div class="topbar"><button class="secondary" data-page="camera">‹</button><b>Photos</b><button class="secondary" id="importMedia">＋</button></div>
-  <div class="photo-actions"><button class="secondary" id="importMedia2">Import from iPhone</button></div>
+<section id="page-photos" class="page">
+  <div class="topbar">
+    <button class="secondary" data-page="camera">‹</button>
+    <b>Photos</b>
+    <button class="secondary" id="importMedia">＋</button>
+  </div>
+  <div class="photo-actions">
+    <button class="secondary" id="importMedia2">Import from device</button>
+  </div>
   <input id="mediaPicker" type="file" accept="image/*,video/*" multiple class="hidden">
   <div id="photoGrid" class="photo-grid"></div>
   <div id="photoEmpty" class="empty">Your saved WSG photos and videos will appear here.</div>
- </section>
+</section>
 
  <section id="page-chats" class="page">
   <div class="topbar"><b class="page-title">Chats</b><button class="secondary" id="newGroup">＋ Group</button></div>
