@@ -1046,7 +1046,22 @@ function closeMediaViewer() {
 }
 
 $("closeMediaViewer").addEventListener("click", closeMediaViewer);
+$("viewerSave").addEventListener("click", async () => {
+  const item = mediaFiles[currentMediaIndex];
+  if (!item) return;
 
+  try {
+    const response = await fetch(item.url);
+    if (!response.ok) throw new Error("Could not retrieve media.");
+
+    const blob = await response.blob();
+    const extension = item.name.split(".").pop() || "jpg";
+
+    await saveBlobToDevice(blob, "WSG-" + Date.now() + "." + extension);
+  } catch (error) {
+    alert("Could not save media: " + error.message);
+  }
+});
 $("viewerPrevious").addEventListener("click", () => {
   if (!mediaFiles.length) return;
   currentMediaIndex = (currentMediaIndex - 1 + mediaFiles.length) % mediaFiles.length;
