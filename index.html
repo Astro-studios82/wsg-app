@@ -562,7 +562,9 @@ async function startCamera() {
     const video = $("cameraVideo");
     video.srcObject = stream;
     await video.play();
+video.style.transform = facing === "user" ? "scaleX(-1)" : "none";
 
+$("zoomControls").classList.toggle("hidden", facing !== "environment");
     $("cameraPlaceholder").classList.add("hidden");
     localStorage.setItem("wsg-camera-approved", "yes");
     $("cameraHint").textContent = videoMode ? "Video mode" : "Photo mode";
