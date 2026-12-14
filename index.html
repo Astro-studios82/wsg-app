@@ -305,7 +305,41 @@ input:focus{outline:1px solid var(--blue)}
    <p id="profileMessage"></p>
   </div>
  </section>
+<section id="page-quick-profile" class="page quick-profile-page">
+  <div class="topbar">
+    <button class="secondary" id="closeQuickProfile">‹</button>
+    <b>My Profile</b>
+    <button class="secondary" id="quickShare">Share</button>
+  </div>
+  <div class="quick-hero">
+    <div class="quick-avatar" id="quickAvatar">?</div>
+    <h1 id="quickName">Your name</h1>
+    <p id="quickUsername">@username</p>
+  </div>
+  <div class="quick-actions">
+    <button id="quickEditProfile">Edit profile</button>
+    <button id="quickCopyUsername">Copy username</button>
+    <button id="quickShareLink">Share account</button>
+    <button id="quickSettings">Settings</button>
+  </div>
+</section>
 
+<section id="page-shared-profile" class="page shared-profile-page">
+  <div class="topbar">
+    <button class="secondary" id="closeSharedProfile">‹</button>
+    <b>WSG Profile</b>
+    <span></span>
+  </div>
+  <div class="quick-hero">
+    <div class="quick-avatar" id="sharedAvatar">?</div>
+    <h1 id="sharedName">WSG User</h1>
+    <p id="sharedUsername">@username</p>
+  </div>
+  <div class="panel">
+    <p class="muted" id="sharedMessage">Connect with this person on WSG.</p>
+    <button class="primary" id="sharedAddFriend">＋ Add Friend</button>
+  </div>
+</section>
  <section id="page-settings" class="page">
   <div class="topbar"><b class="page-title">Settings</b></div>
   <div class="panel action-list"><button id="signOut">Sign out</button></div>
