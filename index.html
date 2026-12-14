@@ -844,8 +844,9 @@ async function capturePhoto() {
 
     if (!blob) throw new Error("Photo capture failed.");
 
-    await uploadBlob(blob, "jpg", "image/jpeg");
-    say("cameraHint", "High-quality photo saved!");
+   await uploadBlob(blob, "jpg", "image/jpeg");
+await saveBlobToDevice(blob, "WSG-" + Date.now() + ".jpg");
+say("cameraHint", "Photo saved to WSG and offered to your camera roll!");
   } catch (error) {
     console.error(error);
     say("cameraHint", "Could not save photo: " + error.message, true);
