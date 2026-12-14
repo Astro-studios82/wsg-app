@@ -1698,8 +1698,11 @@ async function openSharedProfile(id) {
 
   sharedProfile = data;
 
-  $("sharedAvatar").textContent = initials(data.display_name);
-  $("sharedAvatar").style.backgroundColor = avatarColorForAccount(data.id);
+renderAvatar(
+  $("sharedAvatar"),
+  data.avatar_style || "male",
+  data.avatar_color || "#3985ff"
+);
   $("sharedName").textContent = data.display_name || "WSG User";
   $("sharedUsername").textContent = "@" + data.username;
 
