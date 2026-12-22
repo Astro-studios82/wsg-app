@@ -595,6 +595,7 @@ let mediaFiles = [];
 let currentMediaIndex = 0;
 let currentViewerUrl = null;
 let sharedProfile = null;
+  let pendingSharedProfileId = null;
 
 function say(id, text, error = false) {
   const el = $(id);
