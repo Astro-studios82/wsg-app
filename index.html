@@ -609,23 +609,26 @@ function initials(name) {
     : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+
 function avatarColorForAccount(id) {
   const colors = [
     "#3985ff", "#8658d6", "#159b85",
     "#d47b38", "#d34e75", "#537a9e",
     "#8b9b36", "#a451a8"
   ];
+
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  }
+
+  return colors[hash % colors.length];
+}
+
 // WSG AVATAR SYSTEM
-
 const avatarPalette = [
-  "#3985ff",
-  "#8658d6",
-  "#159b85",
-  "#d47b38",
-  "#d34e75",
-  "#537a9e",
-  "#a451a8",
-  "#8b9b36"
+  "#3985ff", "#8658d6", "#159b85", "#d47b38",
+  "#d34e75", "#537a9e", "#a451a8", "#8b9b36"
 ];
 
 let selectedAvatarStyle = "male";
@@ -670,18 +673,12 @@ function avatarSVG(style, color) {
 
 function renderAvatar(element, style, color) {
   if (!element) return;
-
   element.style.backgroundColor = "transparent";
   element.innerHTML = avatarSVG(style, color);
 }
 
 function updateAvatarPreview() {
-  renderAvatar(
-    $("avatarPreview"),
-    selectedAvatarStyle,
-    selectedAvatarColor
-  );
-
+  renderAvatar($("avatarPreview"), selectedAvatarStyle, selectedAvatarColor);
   renderAvatar($("malePreview"), "male", selectedAvatarColor);
   renderAvatar($("femalePreview"), "female", selectedAvatarColor);
 
@@ -763,163 +760,10 @@ $("confirmAvatar").addEventListener("click", async () => {
 
   await loadFriends();
   await loadConversations();
-if (!profile.avatar_selected) {
-  openAvatarSetup();
-  return;
-}
-  openPage("camera");
-});// WSG AVATAR SYSTEM
-
-const avatarPalette = [
-  "#3985ff",
-  "#8658d6",
-  "#159b85",
-  "#d47b38",
-  "#d34e75",
-  "#537a9e",
-  "#a451a8",
-  "#8b9b36"
-];
-
-let selectedAvatarStyle = "male";
-let selectedAvatarColor = avatarPalette[
-  Math.floor(Math.random() * avatarPalette.length)
-];
-
-function avatarSVG(style, color) {
-  const male = `
-    <circle cx="100" cy="43" r="32" fill="${color}"/>
-    <path d="M65 87 Q100 75 135 87 Q160 97 160 130
-    L160 210 Q160 228 143 228 Q126 228 126 210
-    L126 145 L126 290 Q126 300 111 300
-    Q100 300 100 287 L100 195 L100 287
-    Q100 300 87 300 Q73 300 73 287
-    L73 145 L73 210 Q73 228 56 228
-    Q40 228 40 210 L40 130 Q40 97 65 87Z"
-    fill="${color}"/>
-  `;
-
-  const female = `
-    <circle cx="100" cy="43" r="32" fill="${color}"/>
-    <path d="M67 91 Q100 79 133 91
-    Q151 101 160 132 L188 225
-    Q192 240 178 245 Q164 250 158 235
-    L143 190 L155 255 L145 300 L111 300
-    L111 226 L89 226 L89 300 L55 300
-    L45 255 L57 190 L42 235
-    Q36 250 22 245 Q8 240 12 225
-    L40 132 Q49 101 67 91Z"
-    fill="${color}"/>
-  `;
-
-  return `
-    <svg viewBox="0 0 200 310"
-      xmlns="http://www.w3.org/2000/svg"
-      preserveAspectRatio="xMidYMid meet">
-      ${style === "female" ? female : male}
-    </svg>
-  `;
-}
-
-function renderAvatar(element, style, color) {
-  if (!element) return;
-
-  element.style.backgroundColor = "transparent";
-  element.innerHTML = avatarSVG(style, color);
-}
-
-function updateAvatarPreview() {
-  renderAvatar(
-    $("avatarPreview"),
-    selectedAvatarStyle,
-    selectedAvatarColor
-  );
-
-  renderAvatar($("malePreview"), "male", selectedAvatarColor);
-  renderAvatar($("femalePreview"), "female", selectedAvatarColor);
-
-  document.querySelectorAll("[data-avatar-style]").forEach(button => {
-    button.classList.toggle(
-      "selected",
-      button.dataset.avatarStyle === selectedAvatarStyle
-    );
-  });
-
-  document.querySelectorAll("[data-avatar-color]").forEach(button => {
-    button.classList.toggle(
-      "selected",
-      button.dataset.avatarColor === selectedAvatarColor
-    );
-  });
-}
-
-function openAvatarSetup() {
-  selectedAvatarStyle = "male";
-  selectedAvatarColor = avatarPalette[
-    Math.floor(Math.random() * avatarPalette.length)
-  ];
-
-  updateAvatarPreview();
-
-  document.querySelectorAll(".page").forEach(page =>
-    page.classList.remove("active")
-  );
-
-  $("page-avatar-setup").classList.add("active");
-  $("app").querySelector(".bottom-nav").classList.add("hidden");
-}
-
-document.querySelectorAll("[data-avatar-style]").forEach(button => {
-  button.addEventListener("click", () => {
-    selectedAvatarStyle = button.dataset.avatarStyle;
-    updateAvatarPreview();
-  });
-});
-
-document.querySelectorAll("[data-avatar-color]").forEach(button => {
-  button.addEventListener("click", () => {
-    selectedAvatarColor = button.dataset.avatarColor;
-    updateAvatarPreview();
-  });
-});
-
-$("confirmAvatar").addEventListener("click", async () => {
-  if (!user) return;
-
-  const button = $("confirmAvatar");
-  button.disabled = true;
-  button.textContent = "Saving avatar...";
-
-  const { data, error } = await client
-    .from("profiles")
-    .update({
-      avatar_style: selectedAvatarStyle,
-      avatar_color: selectedAvatarColor,
-      avatar_selected: true
-    })
-    .eq("id", user.id)
-    .select()
-    .single();
-
-  if (error) {
-    say("avatarMessage", error.message, true);
-    button.disabled = false;
-    button.textContent = "Continue to WSG";
-    return;
-  }
-
-  profile = data;
-  updateProfileAvatarDisplays();
-
-  button.disabled = false;
-  button.textContent = "Continue to WSG";
-
-  await loadFriends();
-  await loadConversations();
-
   openPage("camera");
 });
-  function updateProfileAvatarDisplays() {
+
+function updateProfileAvatarDisplays() {
   if (!profile) return;
 
   const style = profile.avatar_style || "male";
@@ -928,13 +772,7 @@ $("confirmAvatar").addEventListener("click", async () => {
   renderAvatar($("profileAvatar"), style, color);
   renderAvatar($("quickAvatar"), style, color);
 }
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
-  }
 
-  return colors[hash % colors.length];
-}
 
 function showAuth() {
   $("authScreen").classList.remove("hidden");
