@@ -843,28 +843,24 @@ updateProfileAvatarDisplays();
 async function enterApp(session) {
   if (!session?.user) return;
   user = session.user;
+
   try {
     await loadProfile();
     showApp();
     await loadFriends();
     await loadConversations();
-    // Show avatar selection after every login, before entering the main app.
-    openAvatarSetup();
-    return;
-   const sharedId = new URLSearchParams(location.search).get("profile");
 
-if (sharedId) {
-  await openSharedProfile(sharedId);
-} else {
-  openPage("camera");
-}
-    if (localStorage.getItem("wsg-camera-approved") === "yes") {
-      startCamera();
-    }
+    pendingSharedProfileId =
+      new URLSearchParams(location.search).get("profile");
+
+    openAvatarSetup();
   } catch (error) {
     console.error("WSG profile startup:", error);
     showApp();
-    say("profileMessage", "Your account opened, but profile data could not load: " + error.message, true);
+    say("profileMessage",
+      "Your account opened, but profile data could not load: " + error.message,
+      true
+    );
   }
 }
 
