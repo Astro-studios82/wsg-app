@@ -1470,15 +1470,17 @@ $("viewerSave").addEventListener("click", async () => {
     alert("Could not save media: " + error.message);
   }
 });
-$("viewerPrevious").addEventListener("click", () => {
+$("viewerPrevious")?.addEventListener("click", () => {
   if (!mediaFiles.length) return;
-  currentMediaIndex = (currentMediaIndex - 1 + mediaFiles.length) % mediaFiles.length;
+  currentMediaIndex =
+    (currentMediaIndex - 1 + mediaFiles.length) % mediaFiles.length;
   renderMediaViewer();
 });
 
-$("viewerNext").addEventListener("click", () => {
+$("viewerNext")?.addEventListener("click", () => {
   if (!mediaFiles.length) return;
-  currentMediaIndex = (currentMediaIndex + 1) % mediaFiles.length;
+  currentMediaIndex =
+    (currentMediaIndex + 1) % mediaFiles.length;
   renderMediaViewer();
 });
 
