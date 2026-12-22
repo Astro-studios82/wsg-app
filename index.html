@@ -777,17 +777,15 @@ $("confirmAvatar").addEventListener("click", async () => {
   button.disabled = false;
   button.textContent = "Continue to WSG";
 
-await loadFriends();
-await loadConversations();
+  const sharedId = pendingSharedProfileId;
+  pendingSharedProfileId = null;
 
-const sharedId = pendingSharedProfileId;
-pendingSharedProfileId = null;
-
-if (sharedId) {
-  await openSharedProfile(sharedId);
-} else {
-  openPage("camera");
-}
+  if (sharedId) {
+    await openSharedProfile(sharedId);
+  } else {
+    openPage("camera");
+  }
+});
 
 function updateProfileAvatarDisplays() {
   if (!profile) return;
