@@ -839,6 +839,10 @@ async function enterApp(session) {
     showApp();
     await loadFriends();
     await loadConversations();
+    if (!profile.avatar_selected) {
+  openAvatarSetup();
+  return;
+}
    const sharedId = new URLSearchParams(location.search).get("profile");
 
 if (sharedId) {
