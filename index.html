@@ -344,6 +344,44 @@ input:focus{outline:1px solid var(--blue)}
 .shutter.recording {
   border-color: #fff;
 }
+
+/* WSG CAMERA / PREVIEW / STORIES UPGRADE */
+.cam-btn,.secondary,.primary,.avatar-option,.bottom-nav button{
+  transition:transform .18s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease;
+}
+.cam-btn:active,.secondary:active,.primary:active{transform:scale(.94)}
+.cam-btn.flash-active{background:#fff;color:#111;box-shadow:0 0 22px #fff8}
+.camera-screen{isolation:isolate}
+#selfieFlash{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .16s ease;
+  background:radial-gradient(ellipse at center,transparent 48%,rgba(255,255,255,.97) 100%);
+  box-shadow:inset 0 0 0 12px rgba(255,255,255,.92),inset 0 0 45px 20px rgba(255,255,255,.45)}
+#selfieFlash.active{opacity:1}
+#capturePreview,#storyViewer{position:fixed;inset:0;z-index:300;background:#050505;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#capturePreview.hidden,#storyViewer.hidden{display:none!important}
+.preview-stage,.story-stage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;background:#000}
+.preview-stage img,.preview-stage video,.story-stage img,.story-stage video{width:100%;height:100%;object-fit:contain}
+.preview-head,.preview-actions,.story-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}
+.preview-actions button{flex:1;min-height:48px;border-radius:16px;font-weight:750}
+.preview-actions .discard{background:#222;border:1px solid #444}
+.preview-actions .story-action{background:#252525;border:1px solid #555}
+.preview-actions .save-action{background:var(--blue);border:0}
+.music-panel{position:absolute;z-index:20;right:65px;top:23%;width:min(260px,70vw);padding:16px;border-radius:18px;background:#171717ed;border:1px solid #ffffff20;box-shadow:0 12px 40px #0009}
+.music-panel button{width:100%;padding:10px;border:0;border-radius:12px;background:#292929;color:#fff}
+.story-list{display:flex;gap:16px;overflow-x:auto;padding:18px 16px}
+.story-person{flex:0 0 76px;width:76px;text-align:center;background:none;border:0;color:#fff;padding:0}
+.story-ring{width:68px;height:68px;border-radius:50%;padding:3px;margin:0 auto 7px;background:linear-gradient(135deg,#3985ff,#9a5cff);display:grid;place-items:center}
+.story-ring.seen{background:#555}
+.story-ring-inner{width:100%;height:100%;border-radius:50%;background:#171717;border:3px solid #080808;display:grid;place-items:center;overflow:hidden;font-weight:800}
+.story-ring-inner img{width:100%;height:100%;object-fit:cover}
+.story-person small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ddd}
+.story-progress{height:3px;background:#555;flex:1;border-radius:4px;overflow:hidden}
+.story-progress span{display:block;height:100%;width:0;background:white}
+.story-controls{display:flex;gap:10px;padding:12px 16px}
+.story-controls button{flex:1}
+.story-empty{padding:32px 18px;text-align:center;color:#999}
+#page-stories{padding-bottom:90px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -410,6 +448,7 @@ input:focus{outline:1px solid var(--blue)}
  <section id="page-camera" class="page active">
   <div class="camera-screen">
    <video id="cameraVideo" autoplay playsinline muted></video>
+    <div id="selfieFlash"></div>
    <div id="cameraPlaceholder">
     <div><div style="font-size:42px">◎</div><h2>WSG Camera</h2><p>Tap to allow camera access.</p><button class="primary" id="enableCamera">Enable camera</button></div>
    </div>
@@ -467,7 +506,15 @@ input:focus{outline:1px solid var(--blue)}
   <b class="page-title">Stories</b>
   <button class="profile-trigger quick-trigger">♙</button>
 </div>
-  <div class="panel empty">Friends' stories will appear here when story sharing is connected.</div>
+  <div class="panel" style="margin-top:10px">
+    <b>Your story</b>
+    <div id="myStoryRow" class="story-list"></div>
+  </div>
+  <div class="panel" style="margin-top:10px">
+    <b>Friends</b>
+    <div id="friendsStories" class="story-list"></div>
+    <div id="storiesEmpty" class="story-empty">Stories from accepted friends will appear here.</div>
+  </div>
  </section>
 
  <section id="page-map" class="page">
@@ -572,6 +619,22 @@ input:focus{outline:1px solid var(--blue)}
     <button class="delete-media" id="viewerDelete">🗑 Delete</button>
   </div>
 </div>
+ 
+<div id="capturePreview" class="hidden" aria-modal="true" role="dialog">
+  <div class="preview-head"><button class="secondary" id="discardCapture">✕</button><b id="previewTitle">Preview</b><span id="previewType" class="muted"></span></div>
+  <div class="preview-stage" id="previewStage"></div>
+  <div class="preview-actions">
+    <button class="discard" id="discardCaptureBottom">Discard</button>
+    <button class="story-action" id="publishCaptureStory">Stories</button>
+    <button class="save-action" id="saveCapture">Save</button>
+  </div>
+</div>
+<div id="storyViewer" class="hidden" aria-modal="true" role="dialog">
+  <div class="story-head"><button class="secondary" id="closeStoryViewer">✕</button><b id="storyOwnerName">Story</b><div class="story-progress"><span id="storyProgressFill"></span></div></div>
+  <div class="story-stage" id="storyStage"></div>
+  <div class="story-controls"><button class="secondary" id="previousStory">Previous</button><button class="secondary" id="nextStory">Next</button></div>
+</div>
+
 <script>
 (() => {
 "use strict";
@@ -608,6 +671,12 @@ let quickProfileReturn = "camera";
 let mediaFiles = [];
 let currentMediaIndex = 0;
 let currentViewerUrl = null;
+let torchEnabled = false;
+let pendingCapture = null;
+let storyItems = [];
+let currentStoryIndex = 0;
+let storyTimer = null;
+let storyChannel = null;
 let sharedProfile = null;
   let pendingSharedProfileId = null;
 
@@ -1001,6 +1070,7 @@ function openPage(name) {
   }
 
   if (name === "photos") loadMedia();
+  if (name === "stories") loadStories();
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
@@ -1033,6 +1103,8 @@ document.querySelectorAll("[data-page]").forEach(button => {
 })();
 
 function stopCamera() {
+  disableFlash();
+  $("selfieFlash")?.classList.remove("active");
   if (recording && recording.state !== "inactive") {
     recording.stop();
   }
@@ -1043,6 +1115,50 @@ function stopCamera() {
   const video = $("cameraVideo");
   if (video) video.srcObject = null;
 }
+
+
+async function disableFlash() {
+  if (stream) {
+    const track = stream.getVideoTracks()[0];
+    try {
+      if (torchEnabled && track?.applyConstraints) {
+        await track.applyConstraints({ advanced: [{ torch: false }] });
+      }
+    } catch (error) { console.warn("Could not turn torch off:", error); }
+  }
+  torchEnabled = false;
+  $("flashButton")?.classList.remove("flash-active");
+  $("selfieFlash")?.classList.remove("active");
+}
+async function toggleFlash() {
+  if (!stream) return say("cameraHint", "Enable the camera first.", true);
+  const button = $("flashButton");
+  if (facing === "user") {
+    torchEnabled = !torchEnabled;
+    $("selfieFlash").classList.toggle("active", torchEnabled);
+    button.classList.toggle("flash-active", torchEnabled);
+    say("cameraHint", torchEnabled ? "Selfie screen flash on" : "Photo mode");
+    return;
+  }
+  const track = stream.getVideoTracks()[0];
+  const caps = track?.getCapabilities?.();
+  if (!caps?.torch || !track.applyConstraints) {
+    say("cameraHint", "Torch is not supported by this camera/browser.", true);
+    return;
+  }
+  try {
+    const next = !torchEnabled;
+    await track.applyConstraints({ advanced: [{ torch: next }] });
+    torchEnabled = next;
+    button.classList.toggle("flash-active", next);
+    say("cameraHint", next ? "Flash on" : "Flash off");
+  } catch (error) {
+    torchEnabled = false;
+    button.classList.remove("flash-active");
+    say("cameraHint", "This device does not allow torch control here.", true);
+  }
+}
+$("flashButton").addEventListener("click", toggleFlash);
 
 async function startCamera() {
   if (cameraStarting || stream) return;
@@ -1176,86 +1292,104 @@ async function saveBlobToDevice(blob, filename) {
 }
 async function capturePhoto() {
   if (!stream) return say("cameraHint", "Enable the camera first.");
-
   say("cameraHint", "Capturing photo...");
-
   try {
     const track = stream.getVideoTracks()[0];
     let blob = null;
-
     if ("ImageCapture" in window) {
-      try {
-        const capture = new ImageCapture(track);
-        blob = await capture.takePhoto();
-      } catch (error) {
-        console.warn("Full-resolution capture unavailable:", error);
-      }
+      try { blob = await new ImageCapture(track).takePhoto(); }
+      catch (error) { console.warn("Full-resolution capture unavailable:", error); }
     }
-
     if (!blob) {
       const video = $("cameraVideo");
-      if (!video.videoWidth) {
-        return say("cameraHint", "Camera is still starting.", true);
-      }
-
+      if (!video.videoWidth) return say("cameraHint", "Camera is still starting.", true);
       const canvas = document.createElement("canvas");
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
       const ctx = canvas.getContext("2d");
+      ctx.translate(facing === "user" ? canvas.width : 0, 0);
+      ctx.scale(facing === "user" ? -1 : 1, 1);
       ctx.drawImage(video, 0, 0);
-
-      blob = await new Promise(resolve =>
-        canvas.toBlob(resolve, "image/jpeg", 0.95)
-      );
+      blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.95));
     }
-
     if (!blob) throw new Error("Photo capture failed.");
-
-   await uploadBlob(blob, "jpg", "image/jpeg");
-await saveBlobToDevice(blob, "WSG-" + Date.now() + ".jpg");
-say("cameraHint", "Photo saved to WSG and offered to your camera roll!");
+    showCapturePreview(blob, "photo", "jpg");
   } catch (error) {
     console.error(error);
-    say("cameraHint", "Could not save photo: " + error.message, true);
+    say("cameraHint", "Could not capture photo: " + error.message, true);
   }
 }
-
-// Tap captures a photo. Press and hold starts video; releasing stops it.
-(() => {
-  const button = $("shutter");
-  let holdTimer = null;
-  let didHold = false;
-  const clearHold = () => {
-    if (holdTimer) clearTimeout(holdTimer);
-    holdTimer = null;
-  };
-  button.addEventListener("pointerdown", event => {
-    if (event.button !== undefined && event.button !== 0) return;
-    didHold = false;
-    clearHold();
-    holdTimer = setTimeout(() => {
-      didHold = true;
-      startRecording();
-    }, 350);
-  });
-  const release = () => {
-    clearHold();
-    if (recording?.state === "recording") stopRecording();
-  };
-  button.addEventListener("pointerup", release);
-  button.addEventListener("pointercancel", release);
-  button.addEventListener("pointerleave", release);
-  button.addEventListener("click", async event => {
-    if (didHold) {
-      event.preventDefault();
-      didHold = false;
-      return;
+function showCapturePreview(blob, kind, extension) {
+  discardPendingCapture();
+  pendingCapture = { blob, kind, extension, url: URL.createObjectURL(blob), createdAt: Date.now() };
+  const stage = $("previewStage");
+  stage.innerHTML = "";
+  const media = document.createElement(kind === "video" ? "video" : "img");
+  media.src = pendingCapture.url;
+  if (kind === "video") { media.controls = true; media.autoplay = true; media.playsInline = true; media.muted = true; }
+  else media.alt = "WSG photo preview";
+  stage.appendChild(media);
+  $("previewTitle").textContent = kind === "video" ? "Video preview" : "Photo preview";
+  $("previewType").textContent = kind === "video" ? "VIDEO" : "PHOTO";
+  $("capturePreview").classList.remove("hidden");
+}
+function discardPendingCapture() {
+  if (pendingCapture?.url) URL.revokeObjectURL(pendingCapture.url);
+  pendingCapture = null;
+  $("capturePreview").classList.add("hidden");
+  $("previewStage").innerHTML = "";
+}
+$("discardCapture").addEventListener("click", discardPendingCapture);
+$("discardCaptureBottom").addEventListener("click", discardPendingCapture);
+$("saveCapture").addEventListener("click", async () => {
+  if (!pendingCapture || !user) return;
+  const button = $("saveCapture"); button.disabled = true; button.textContent = "Saving…";
+  try {
+    const item = pendingCapture;
+    const path = await uploadBlob(item.blob, item.extension, item.blob.type || (item.kind === "photo" ? "image/jpeg" : "video/webm"));
+    try { await saveBlobToDevice(item.blob, "WSG-" + Date.now() + "." + item.extension); }
+    catch (deviceError) { console.warn("Device save/share unavailable:", deviceError); }
+    discardPendingCapture();
+    say("cameraHint", "Saved to WSG Photos.");
+    await loadMedia();
+  } catch (error) {
+    alert("Could not save to WSG Photos: " + error.message);
+  } finally { button.disabled = false; button.textContent = "Save"; }
+});
+$("publishCaptureStory").addEventListener("click", async () => {
+  if (!pendingCapture || !user) return;
+  const button = $("publishCaptureStory"); button.disabled = true; button.textContent = "Publishing…";
+  try {
+    const item = pendingCapture;
+    const path = user.id + "/" + Date.now() + "." + item.extension;
+    const bucket = client.storage.from("story-media");
+    const { error: uploadError } = await bucket.upload(path, item.blob, { contentType: item.blob.type || (item.kind === "photo" ? "image/jpeg" : "video/webm"), upsert: false });
+    if (uploadError) throw uploadError;
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const { error: rowError } = await client.from("stories").insert({
+      user_id: user.id, media_path: path, media_type: item.kind, expires_at: expiresAt
+    });
+    if (rowError) {
+      await bucket.remove([path]);
+      throw rowError;
     }
-    if (!stream) return say("cameraHint", "Enable the camera first.");
+    discardPendingCapture();
+    say("cameraHint", "Your story has been shared for 24 hours.");
+    await loadStories();
+    openPage("stories");
+  } catch (error) {
+    alert("Could not publish story. Check the Stories database and storage setup: " + error.message);
+  } finally { button.disabled = false; button.textContent = "Stories"; }
+});
+// The selected mode controls the shutter: photo takes a still; video toggles recording.
+$("shutter").addEventListener("click", async () => {
+  if (!stream) return say("cameraHint", "Enable the camera first.");
+  if (videoMode) {
+    if (recording?.state === "recording") stopRecording();
+    else await startRecording();
+  } else {
     await capturePhoto();
-  });
-})();
+  }
+});
 
 async function startRecording() {
   if (!stream) return say("cameraHint", "Enable the camera first.");
@@ -1276,14 +1410,11 @@ async function startRecording() {
       const type = recording.mimeType || "video/mp4";
       const blob = new Blob(recordedChunks, { type });
       const ext = type.includes("mp4") ? "mp4" : "webm";
-      say("cameraHint", "Saving video...");
-      try {
-       await uploadBlob(blob, ext, type);
-await saveBlobToDevice(blob, "WSG-" + Date.now() + "." + ext);
-say("cameraHint", "Video saved to WSG and offered to your device!");
-      } catch (error) {
-        console.error(error);
-        say("cameraHint", "Video could not be saved. Check media storage setup.", true);
+      if (blob.size) {
+        showCapturePreview(blob, "video", ext);
+        say("cameraHint", "Video ready to preview.");
+      } else {
+        say("cameraHint", "No video was recorded.", true);
       }
       $("shutter").classList.remove("recording");
       $("recordTimer").classList.add("hidden");
@@ -1313,11 +1444,14 @@ function stopRecording() {
 }
 function toggleVideoMode() {
   videoMode = !videoMode;
-  $("cameraHint").textContent = videoMode ? "Video mode — tap shutter to record" : "Photo mode";
-  $("videoMode").style.color = videoMode ? "#ff5555" : "white";
+  $("cameraHint").textContent = videoMode ? "Video mode — tap to start, tap again to stop" : "Photo mode";
+  $("videoMode").classList.toggle("flash-active", videoMode);
+  $("switchMode").textContent = videoMode ? "▣" : "●";
 }
 $("videoMode").addEventListener("click", toggleVideoMode);
 $("switchMode").addEventListener("click", toggleVideoMode);
+$("musicButton").addEventListener("click", () => $("musicPanel").classList.toggle("hidden"));
+$("closeMusicPanel").addEventListener("click", () => $("musicPanel").classList.add("hidden"));
 
 async function loadMedia() {
   if (!client || !user) return;
@@ -1631,8 +1765,7 @@ $("saveProfile").addEventListener("click", async () => {
   if (error) return say("profileMessage", error.message, true);
   profile.display_name = name;
   $("profileName").textContent = name;
-$("profileAvatar").textContent = initials(name);
-$("profileAvatar").style.backgroundColor = avatarColorForAccount(user.id);
+updateProfileAvatarDisplays();
   say("profileMessage", "Profile saved.");
 });
 
@@ -1726,6 +1859,59 @@ $("sharedAddFriend").addEventListener("click", async () => {
 
   button.textContent = "Request sent ✓";
 });
+
+async function loadIncomingRequests() {
+  if (!user || !client) return;
+  const panel = $("incomingRequests"), list = $("requestList");
+  if (!panel || !list) return;
+  const { data, error } = await client.from("friendships")
+    .select("id,requester_id")
+    .eq("addressee_id", user.id)
+    .eq("status", "pending");
+  if (error) {
+    console.warn("Incoming friend requests:", error);
+    panel.classList.add("hidden");
+    return;
+  }
+  list.innerHTML = "";
+  if (!data?.length) { panel.classList.add("hidden"); return; }
+  panel.classList.remove("hidden");
+  const ids = data.map(row => row.requester_id);
+  const { data: people } = await client.from("profiles")
+    .select("id,username,display_name").in("id", ids);
+  const byId = new Map((people || []).map(person => [person.id, person]));
+  data.forEach(request => {
+    const person = byId.get(request.requester_id);
+    if (!person) return;
+    const row = document.createElement("div");
+    row.className = "row";
+    row.style.cssText = "justify-content:space-between;padding:12px 0;border-top:1px solid #292929";
+    const label = document.createElement("span");
+    label.textContent = (person.display_name || person.username) + "  @" + person.username;
+    const actions = document.createElement("span");
+    actions.style.cssText = "display:flex;gap:7px";
+    const accept = document.createElement("button");
+    accept.className = "secondary"; accept.textContent = "Accept";
+    const reject = document.createElement("button");
+    reject.className = "secondary"; reject.textContent = "Reject";
+    accept.addEventListener("click", async () => {
+      accept.disabled = reject.disabled = true;
+      const { error: updateError } = await client.from("friendships")
+        .update({ status: "accepted" }).eq("id", request.id).eq("addressee_id", user.id);
+      if (updateError) { alert("Could not accept request: " + updateError.message); accept.disabled = reject.disabled = false; return; }
+      await loadFriends(); await loadIncomingRequests(); await loadStories();
+    });
+    reject.addEventListener("click", async () => {
+      accept.disabled = reject.disabled = true;
+      const { error: deleteError } = await client.from("friendships")
+        .delete().eq("id", request.id).eq("addressee_id", user.id);
+      if (deleteError) { alert("Could not reject request: " + deleteError.message); accept.disabled = reject.disabled = false; return; }
+      await loadIncomingRequests();
+    });
+    actions.append(accept, reject); row.append(label, actions); list.appendChild(row);
+  });
+}
+
 async function loadFriends() {
   if (!user) return;
   const { data, error } = await client.from("friendships")
@@ -1744,6 +1930,8 @@ async function loadFriends() {
 
   if (!ids.length) {
     friends = [];
+    await loadIncomingRequests();
+    if (activePage === "stories") await loadStories();
     return;
   }
 
@@ -1752,7 +1940,108 @@ async function loadFriends() {
     .in("id", ids);
 
   if (!result.error) friends = result.data || [];
+  await loadIncomingRequests();
+  if (activePage === "stories") await loadStories();
 }
+
+
+async function loadStories() {
+  if (!client || !user) return;
+  const ownRow = $("myStoryRow"), friendRow = $("friendsStories"), empty = $("storiesEmpty");
+  if (!ownRow || !friendRow) return;
+  ownRow.innerHTML = ""; friendRow.innerHTML = "";
+  const friendIds = friends.map(f => f.id);
+  const ids = [user.id, ...friendIds];
+  const now = new Date().toISOString();
+  const { data, error } = await client.from("stories")
+    .select("id,user_id,media_path,media_type,created_at,expires_at")
+    .in("user_id", ids).gt("expires_at", now)
+    .order("created_at", { ascending: true });
+  if (error) {
+    empty.textContent = "Stories need the Supabase Stories setup before they can load.";
+    empty.classList.remove("hidden");
+    return;
+  }
+  storyItems = [];
+  for (const row of (data || [])) {
+    const { data: signed, error: signError } = await client.storage.from("story-media").createSignedUrl(row.media_path, 3600);
+    if (signError || !signed?.signedUrl) continue;
+    const owner = row.user_id === user.id ? profile : friends.find(f => f.id === row.user_id);
+    if (!owner) continue;
+    storyItems.push({...row, url:signed.signedUrl, ownerName:owner.display_name || owner.username || "WSG User", ownerUsername:owner.username || ""});
+  }
+  const mine = storyItems.filter(x => x.user_id === user.id);
+  const theirs = storyItems.filter(x => x.user_id !== user.id);
+  const renderPerson = (container, ownerId, label, items) => {
+    const button = document.createElement("button");
+    button.className = "story-person";
+    const ring = document.createElement("span"); ring.className = "story-ring";
+    const inner = document.createElement("span"); inner.className = "story-ring-inner";
+    inner.textContent = label.slice(0,1).toUpperCase();
+    ring.appendChild(inner);
+    const small = document.createElement("small"); small.textContent = label;
+    button.append(ring, small);
+    button.addEventListener("click", () => openStory(items[0].id));
+    container.appendChild(button);
+  };
+  if (mine.length) renderPerson(ownRow, user.id, "Your story", mine);
+  else {
+    const add = document.createElement("button"); add.className="story-person";
+    add.innerHTML='<span class="story-ring"><span class="story-ring-inner">＋</span></span><small>Your story</small>';
+    add.addEventListener("click", () => openPage("camera")); ownRow.appendChild(add);
+  }
+  const owners = [...new Set(theirs.map(x => x.user_id))];
+  owners.forEach(id => {
+    const items = theirs.filter(x => x.user_id === id);
+    renderPerson(friendRow, id, items[0].ownerName, items);
+  });
+  empty.classList.toggle("hidden", theirs.length > 0);
+  if (!theirs.length) empty.textContent = "Stories from accepted friends will appear here.";
+}
+function openStory(id) {
+  const index = storyItems.findIndex(item => item.id === id);
+  if (index < 0) return;
+  currentStoryIndex = index;
+  renderStory();
+  $("storyViewer").classList.remove("hidden");
+}
+function renderStory() {
+  clearTimeout(storyTimer);
+  const item = storyItems[currentStoryIndex];
+  if (!item) return closeStory();
+  $("storyOwnerName").textContent = item.ownerName;
+  $("storyProgressFill").style.width = "0%";
+  const stage = $("storyStage"); stage.innerHTML = "";
+  const media = document.createElement(item.media_type === "video" ? "video" : "img");
+  media.src = item.url;
+  if (item.media_type === "video") {
+    media.autoplay = true; media.playsInline = true; media.controls = true;
+    media.onended = nextStory;
+    media.onloadedmetadata = () => { const duration = Math.max(3000, media.duration * 1000); $("storyProgressFill").style.transition = `width ${duration}ms linear`; requestAnimationFrame(() => $("storyProgressFill").style.width = "100%"); };
+  } else {
+    media.alt = "Story";
+    requestAnimationFrame(() => { $("storyProgressFill").style.transition = "width 5000ms linear"; $("storyProgressFill").style.width = "100%"; });
+    storyTimer = setTimeout(nextStory, 5000);
+  }
+  stage.appendChild(media);
+}
+function nextStory() {
+  if (currentStoryIndex < storyItems.length - 1) { currentStoryIndex++; renderStory(); }
+  else closeStory();
+}
+function previousStory() {
+  if (currentStoryIndex > 0) { currentStoryIndex--; renderStory(); }
+  else renderStory();
+}
+function closeStory() {
+  clearTimeout(storyTimer);
+  $("storyViewer").classList.add("hidden");
+  $("storyStage").innerHTML = "";
+}
+$("closeStoryViewer").addEventListener("click", closeStory);
+$("nextStory").addEventListener("click", nextStory);
+$("previousStory").addEventListener("click", previousStory);
+
 
 async function loadConversations() {
   if (!user) return;
@@ -2023,7 +2312,7 @@ window.addEventListener("pagehide", stopCamera);
 
 restoreSession();
 
-)();
+})();
 </script>
 </body>
 </html>
